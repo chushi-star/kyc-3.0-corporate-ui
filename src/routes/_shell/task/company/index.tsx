@@ -1,15 +1,16 @@
 import type { CoSrc } from '../../utils/company';
 import { createFileRoute } from '@tanstack/react-router';
 import { useTimeout } from 'ahooks';
-import { ChevronRightIcon, FileUpIcon } from 'lucide-react';
+import { ChevronRightIcon, FileUpIcon, SparklesIcon } from 'lucide-react';
 import { useEffect } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { ContentCard, FormField, InfoStrip, ReadOnlyValue } from '@/components/common';
+import { AppBadge, ContentCard, FormField, InfoStrip, ReadOnlyValue } from '@/components/common';
 import { Button, Spinner } from '@/components/ui';
-import { CO_TYPES, CP_SSIC, empty, isListed, nextStep, prevStep, required, useKycText } from '@/lib/kyc';
+import { CO_TYPES, CP_SSIC, empty, isListed, nextStep, pastedField, prevStep, required, useKycText } from '@/lib/kyc';
 import { useFieldFx, useKyc, useKycStore } from '@/store';
 import { DateField, FieldRow, FlowPage, Section, SelectField, SwitchField, TextField, UploadField } from '../../components';
+import { useAddressPaste } from '../../components/address-paste';
 import { OwnershipDecl } from '../../components/ownership-decl';
 import { SourceTag } from '../../components/company-parts';
 import { useStepForm } from '../../hooks';
@@ -92,6 +93,10 @@ function Page() {
     resync();
   };
 
+  // 地址智能粘贴(12-17):注册地址、营业地址各一个,识别结果写进表单值后 resync
+  const regPaste = useAddressPaste('reg', resync);
+  const bizPaste = useAddressPaste('biz', resync);
+
   const back = s.ret || prevStep(s, ROUTE);
 
   // 非上市、还没选来源:来源选择页(没有底部按钮,选了才进表单)
@@ -134,6 +139,10 @@ function Page() {
   );
   const srcLabel = L ? '' : src === 'corppass' ? t('kycCompany.src.fromCorppass') : src === 'coi' && f.coOcr ? t('kycCompany.src.fromCoi') : '';
   const srcTag = srcLabel ? <SourceTag>{srcLabel}</SourceTag> : undefined;
+  /** 智能粘贴填进去、客户还没改过的格子:label 旁挂「Prefilled · From smart paste」 */
+  const pasteTag = (k: string) => pastedField(s, k) ? <AppBadge tone="primary" size="xs" icon={<SparklesIcon />}>{t('kycCompany.paste.tag')}</AppBadge> : undefined;
+  // 走 Corppass 时注册地址只读,注册地址分区不出现智能粘贴
+  const regPasteOn = src !== 'corppass';
   // 同规则层 cpNature,只是 SSIC 名称按当前语言显示
   const ssic = f.coFromCp && f.ssic ? `SSIC ${f.ssic} · ${tx(f.ssicName ?? CP_SSIC[f.coi]?.[1])}` : '';
   const regNo = (
@@ -225,29 +234,40 @@ function Page() {
           ? <div className="flex flex-col gap-5">{coFields}</div>
           : <Section title={t('kycCompany.company.section')} extra={srcTag}>{coFields}</Section>}
 
-        <Section title={t('kycCompany.company.address')} extra={srcTag}>
+        <Section
+          title={t('kycCompany.company.address')}
+          extra={(srcTag || regPasteOn) && (
+            <div className="flex flex-wrap items-center gap-3">
+              {srcTag}
+              {regPasteOn && regPaste.trigger}
+            </div>
+          )}
+        >
+          {regPasteOn && regPaste.panel}
           <FieldRow>
-            <TextField form={form} name="regAddrState" label={t('kycCompany.company.state')} placeholder={t('kycCompany.company.statePh')} />
-            <TextField form={form} name="regAddrCity" label={t('kycCompany.company.city')} placeholder={t('kycCompany.company.cityPh')} required={req.has('regAddrCity')} readOnly={locked('regAddrCity')} />
+            <TextField form={form} name="regAddrState" label={t('kycCompany.company.state')} placeholder={t('kycCompany.company.statePh')} badge={pasteTag('regAddrState')} />
+            <TextField form={form} name="regAddrCity" label={t('kycCompany.company.city')} placeholder={t('kycCompany.company.cityPh')} required={req.has('regAddrCity')} readOnly={locked('regAddrCity')} badge={pasteTag('regAddrCity')} />
           </FieldRow>
-          <TextField form={form} name="regAddrPost" label={t('kycCompany.company.post')} placeholder={t('kycCompany.company.postPh')} readOnly={locked('regAddrPost')} />
+          <TextField form={form} name="regAddrPost" label={t('kycCompany.company.post')} placeholder={t('kycCompany.company.postPh')} readOnly={locked('regAddrPost')} badge={pasteTag('regAddrPost')} />
           {([1, 2, 3] as const).map(i => (
-            <TextField key={i} form={form} name={`regAddr${i}`} label={t(`kycCompany.company.addrLine${i}`)} required={req.has(`regAddr${i}`)} readOnly={locked(`regAddr${i}`)} />
+            <TextField key={i} form={form} name={`regAddr${i}`} label={t(`kycCompany.company.addrLine${i}`)} required={req.has(`regAddr${i}`)} readOnly={locked(`regAddr${i}`)} badge={pasteTag(`regAddr${i}`)} />
           ))}
         </Section>
 
         {/* 营业地址:默认与注册地址相同(状态里只在关掉时存 false);不同才展开填写 */}
-        <Section title={t('kycCompany.company.bizAddress')}>
+        {/* 营业地址的智能粘贴只在关掉「与注册地址相同」、展开填写时出现 */}
+        <Section title={t('kycCompany.company.bizAddress')} extra={f.bizSame === false ? bizPaste.trigger : undefined}>
           <SwitchField form={form} name="bizSame" title={t('kycCompany.company.bizSame')} invert />
           {f.bizSame === false && (
             <>
+              {bizPaste.panel}
               <FieldRow>
-                <TextField form={form} name="bizState" label={t('kycCompany.company.state')} placeholder={t('kycCompany.company.statePh')} />
-                <TextField form={form} name="bizCity" label={t('kycCompany.company.city')} placeholder={t('kycCompany.company.cityPh')} />
+                <TextField form={form} name="bizState" label={t('kycCompany.company.state')} placeholder={t('kycCompany.company.statePh')} badge={pasteTag('bizState')} />
+                <TextField form={form} name="bizCity" label={t('kycCompany.company.city')} placeholder={t('kycCompany.company.cityPh')} badge={pasteTag('bizCity')} />
               </FieldRow>
-              <TextField form={form} name="bizPost" label={t('kycCompany.company.post')} placeholder={t('kycCompany.company.postPh')} />
+              <TextField form={form} name="bizPost" label={t('kycCompany.company.post')} placeholder={t('kycCompany.company.postPh')} badge={pasteTag('bizPost')} />
               {([1, 2, 3] as const).map(i => (
-                <TextField key={i} form={form} name={`bizAddr${i}`} label={t(`kycCompany.company.addrLine${i}`)} placeholder={t(`kycCompany.company.bizAddrPh${i}`)} required={req.has(`bizAddr${i}`)} />
+                <TextField key={i} form={form} name={`bizAddr${i}`} label={t(`kycCompany.company.addrLine${i}`)} placeholder={t(`kycCompany.company.bizAddrPh${i}`)} required={req.has(`bizAddr${i}`)} badge={pasteTag(`bizAddr${i}`)} />
               ))}
             </>
           )}

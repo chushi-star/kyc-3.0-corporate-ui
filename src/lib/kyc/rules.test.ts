@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { Person } from './types';
-import { applyReset, prepUpload, seedCompany, seedDirectors } from './mutations';
+import { parseAddress } from './address-paste';
+import { applyAddrPaste, applyReset, prepUpload, seedCompany, seedDirectors, syncTitle } from './mutations';
 import { QN, qk } from './questionnaire';
 import { OFAC_UBO, PROHIBITED, RAQ, RES_COUNTRIES } from './data';
-import { agrDone, agreements, dirIdOk, dirIdOpt, dirNameOnly, matFileKey, flowIdx, govId, hubsFor, indCk, indOther, materials, needContact, needDob, needNat, needRes, needs, needTitle, nextStep, peopleReq, pKey, pMissing, pureLegalRep, required, resetLoss, slots, stepId, tasks } from './rules';
+import { agrDone, agreements, dirIdOk, dirIdOpt, dirNameOnly, matFileKey, flowIdx, govId, hubsFor, indCk, indOther, materials, needContact, needDob, needNat, needRes, needs, needTitle, nextStep, pastedField, peopleReq, pKey, pMissing, pureLegalRep, required, resetLoss, roleOpts, slots, stepId, tasks, uecFormOnCard } from './rules';
 import { freshState } from './types';
 
 describe('清单构成', () => {
@@ -60,12 +61,13 @@ describe('材料须知', () => {
     expect(maybe).toEqual(['own', 'dir', 'auth']);
   });
 
-  it('清单不随后面交了什么而缩短;上市公司不列公司文件和 UBO / 董事证件', () => {
+  it('清单不随后面交了什么而缩短;上市公司不列公司文件,但 UBO / 董事证件照列(12-16 / 12-17)', () => {
     const s = seedCompany();
     s.f.doc_coi = 'coi.pdf';
     expect(materials(s).some(x => x.k === 'slot' && x.id === 'coi')).toBe(true);
     const l = materials(seedCompany({ listed: 'HKEX', c: 'HK' }));
-    expect(l.some(x => x.k === 'slot' || x.k === 'uboId' || x.k === 'dirId')).toBe(false);
+    expect(l.some(x => x.k === 'slot')).toBe(false);
+    expect(l.some(x => x.k === 'uboId') && l.some(x => x.k === 'dirId')).toBe(true);
   });
 
   it('美国税表只在注册地或主要营业地在美国时列', () => {
@@ -216,7 +218,8 @@ describe('12-14 决定', () => {
     const s = seedCompany();
     // 每一行都给得出一个 key
     expect(materials(s).map(x => matFileKey(x))).toEqual(['doc_coi', 'doc_own', 'doc_dir', 'doc_nature', 'pid_me', 'mUboId', 'mDirId', 'mPoa', 'mAuth']);
-    // 注册证书:就地读出公司资料
+    // 注册证书:就地读出公司资料(预置场景默认走了 Corppass,那时不读件,这里先清掉来源)
+    delete s.f.coSrc;
     prepUpload(s, 'doc_coi', { name: 'coi.pdf', size: 1 });
     expect(s.f.coName).toBeTruthy();
     expect(s.f.coSrc).toBe('coi');
@@ -264,5 +267,71 @@ describe('协议', () => {
     expect(agrDone(s)).toBe(false);
     s.f[ag.at(-1)!.id] = true;
     expect(agrDone(s)).toBe(true);
+  });
+});
+
+describe('12-15 ~ 12-17 决定', () => {
+  it('上市公司的关联人与非上市一致:可选 UBO、硬要求含 UBO 与董事证件、董事证件是选填上传位', () => {
+    const l = seedCompany({ listed: 'HKEX', c: 'HK' });
+    expect(roleOpts(l)).toContain('ubo');
+    expect(peopleReq(l).map(r => r.k)).toEqual(expect.arrayContaining(['ubo', 'director', 'signatory']));
+    expect(needs(l, { roles: ['ubo'] })).toEqual(expect.arrayContaining(['ID', 'Address']));
+    expect(dirIdOpt(l, { id: 'x', roles: ['director'] })).toBe(true);
+  });
+
+  it('上市:年报里 ≥ 25% 的主要股东预填为 UBO 卡片,Public float 跳过;已声明无 UBO 时不建', () => {
+    const l = seedCompany({ listed: 'HKEX', c: 'HK' });
+    l.f.lcShareholders = ['Harbourline Family Trust 41%', 'Small Holder 10%', 'Public float 49%'];
+    seedDirectors(l);
+    expect(l.people.filter(p => p.roles.includes('ubo')).map(p => [p.name, p.own])).toEqual([['Harbourline Family Trust', '41']]);
+    const u = seedCompany({ listed: 'HKEX', c: 'HK' });
+    u.f.noUbo = true;
+    seedDirectors(u);
+    expect(u.people.some(p => p.roles.includes('ubo'))).toBe(false);
+  });
+
+  it('上市申报 UEC:声明表收在 UEC 本人卡片上;材料须知那一行传过就不再要', () => {
+    const l = seedCompany({ listed: 'HKEX', c: 'HK' });
+    l.f.noUbo = true;
+    l.people.push({ id: 'u1', name: 'U', email: '', phone: '', own: '', roles: ['uec'] });
+    expect(uecFormOnCard(l, l.people.at(-1)!)).toBe(true);
+    expect(required(l, 'people')).toContain('uecf_u1');
+    l.f.doc_uec = 'uec.pdf';
+    expect(required(l, 'people')).not.toContain('uecf_u1');
+  });
+
+  it('授权签署人的职位按角色回填,客户改过不再覆盖,清空则恢复', () => {
+    const p: Person = { id: 'a', name: 'A', email: '', phone: '', own: '', roles: ['signatory', 'director', 'ubo'] };
+    syncTitle(p);
+    expect(p.title).toBe('Director / UBO');
+    p.roles = ['signatory', 'director'];
+    syncTitle(p);
+    expect(p.title).toBe('Director');
+    p.title = 'CFO';
+    p.titleAuto = false;
+    p.roles = ['signatory', 'director', 'legalrep'];
+    syncTitle(p);
+    expect(p.title).toBe('CFO');
+    p.title = '';
+    syncTitle(p);
+    expect(p.title).toBe('Director / Legal representative');
+  });
+
+  it('地址智能粘贴:文字拆到各字段,认不出返回 null', () => {
+    expect(parseAddress('hello', 'SG')).toBeNull();
+    expect(parseAddress('80 Robinson Road, #10-01, Singapore 068898', 'SG')).toMatchObject({ cc: 'SG', city: 'Singapore', post: '068898', l1: '80 Robinson Road', l2: '#10-01' });
+    expect(parseAddress('350 Fifth Avenue, Suite 4100, New York, NY 10118, United States', 'US')).toMatchObject({ cc: 'US', state: 'NY', city: 'New York', post: '10118', l1: '350 Fifth Avenue', l2: 'Suite 4100' });
+    expect(parseAddress('上海市浦东新区世纪大道100号 环球金融中心 58层 200120', 'SG')).toMatchObject({ cc: 'CN', city: '上海市', post: '200120', l1: '浦东新区世纪大道100号', l2: '环球金融中心', l3: '58层' });
+  });
+
+  it('地址智能粘贴:识别出的覆盖原值、没识别出的保持原值;客户一改就不再算预填', () => {
+    const s = seedCompany();
+    s.f.regAddrState = 'Central';
+    applyAddrPaste(s, 'reg', parseAddress('80 Robinson Road, Singapore 068898', 'SG')!);
+    expect([s.f.regAddr1, s.f.regAddrPost, s.f.regAddrState]).toEqual(['80 Robinson Road', '068898', 'Central']);
+    expect(pastedField(s, 'regAddr1')).toBe(true);
+    expect(pastedField(s, 'regAddrState')).toBe(false);
+    s.f.regAddr1 = '81 Robinson Road';
+    expect(pastedField(s, 'regAddr1')).toBe(false);
   });
 });

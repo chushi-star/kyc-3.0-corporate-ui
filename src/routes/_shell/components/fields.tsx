@@ -31,6 +31,8 @@ interface BaseProps {
   required?: boolean;
   hint?: string;
   tooltip?: ReactNode;
+  /** label 旁的标签(预填来源等) */
+  badge?: ReactNode;
   className?: string;
 }
 
@@ -46,7 +48,7 @@ function FillFx({ name, children }: { name: string; children: ReactNode }) {
 }
 
 /** 通用绑定:把表单字段交给 render prop,外面套 FormField */
-export function KField<V = any>({ form, name, label, required, hint, tooltip, className, children }: BaseProps & { children: (ctl: Ctl<V>) => ReactNode }) {
+export function KField<V = any>({ form, name, label, required, hint, tooltip, badge, className, children }: BaseProps & { children: (ctl: Ctl<V>) => ReactNode }) {
   return (
     <form.Field name={name}>
       {(field) => {
@@ -64,7 +66,7 @@ export function KField<V = any>({ form, name, label, required, hint, tooltip, cl
         };
 
         return (
-          <FormField label={label} required={required} hint={hint} tooltip={tooltip} htmlFor={ctl.id} error={errors} className={className}>
+          <FormField label={label} required={required} hint={hint} tooltip={tooltip} badge={badge} htmlFor={ctl.id} error={errors} className={className}>
             <FillFx name={name}>{children(ctl)}</FillFx>
           </FormField>
         );

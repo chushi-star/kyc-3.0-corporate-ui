@@ -35,6 +35,8 @@ interface FormFieldProps {
   hint?: string;
   /** label 旁的信息图标 tooltip,图标固定,只传内容;省略即隐藏。 */
   tooltip?: ReactNode;
+  /** label 旁的标签(如「Prefilled · From smart paste」),只放 `AppBadge`;省略即隐藏。 */
+  badge?: ReactNode;
   /** label 行右端的锁定样式链接,只传文案与行为。 */
   action?: FieldAction;
   /** TanStack Form 的 `field.state.meta.errors`、单条文案或错误对象,有值时渲染在 `children` 下方。 */
@@ -51,9 +53,9 @@ interface FormFieldProps {
  * label + 控件 + 可选 提示/tooltip/动作/错误 —— 表单字段外观的唯一来源。这些部件默认全部锁定样式(`typo-caption` 音阶、固定字重/颜色),
  * 调用方只给文案、图标开关和行为;`labelClassName` 是少数页面换 label 字号的窄口子,没有明确理由别用。有错误时提示让位给错误。
  */
-export function FormField({ label, required, hint, tooltip, action, error, htmlFor, className, labelClassName, children }: FormFieldProps) {
+export function FormField({ label, required, hint, tooltip, badge, action, error, htmlFor, className, labelClassName, children }: FormFieldProps) {
   const message = resolveErrorMessage(error);
-  const showHeader = label != null || tooltip != null || action != null;
+  const showHeader = label != null || tooltip != null || badge != null || action != null;
 
   return (
     <div className={cn('flex flex-col gap-1', className)}>
@@ -76,6 +78,7 @@ export function FormField({ label, required, hint, tooltip, action, error, htmlF
                 <TooltipContent className="max-w-64 text-wrap">{tooltip}</TooltipContent>
               </Tooltip>
             )}
+            {badge}
           </div>
           {action != null && (
             <button

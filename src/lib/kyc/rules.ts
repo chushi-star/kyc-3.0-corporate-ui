@@ -531,6 +531,9 @@ export function needLiveness(s: KycState): boolean {
 /** 身份认证页是否展示活体模块 */
 export const liveReq = (s: KycState) => s.f.idType !== 'iamsmart' && (s.f.idType === 'singpass' || needLiveness(s));
 
+/** 这一格的值是不是智能粘贴填的、客户还没改过(12-17) */
+export const pastedField = (s: KycState, k: string) => s.f.pasteVals?.[k] != null && s.f[k] === s.f.pasteVals[k];
+
 /* ---------------- 税务 ---------------- */
 
 /** 地址上就有 US Indicia(注册地或主要经营地在美国):不再问「其他美国关联迹象」,直接按「有」处理(12-16) */

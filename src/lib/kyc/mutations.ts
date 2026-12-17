@@ -2,9 +2,11 @@
   会改状态的业务动作(移植自 demo9 的 A.* 与配套函数里「纯改状态」的那部分)。
   入参是可变草稿(store 的 `update` 传进来的副本),直接改;跳转、提示、模拟延迟这类界面行为留在各页面。
 */
+import type { AddrPart, AddrWhich, ParsedAddr } from './address-paste';
 import type { Role } from './data';
 import type { ResetKind } from './rules';
 import type { KycState, Person } from './types';
+import { ADDR_KEYS } from './address-paste';
 import { CP_SSIC, MOCK_DIR, MOCK_UBO, RAQ } from './data';
 import { company, crrmHigh, crrmOffer, fname, isListed, listedData, me, mockId, needAuthLetter, needInv, needRaq, needs, pKey, slotOk, slots, slotType, titleCase } from './rules';
 import { freshState } from './types';
@@ -136,6 +138,7 @@ export function syncTitle(p: Person) {
       p.title = '';
       p.titleAuto = false;
     }
+
     return;
   }
   if (!p.title || p.titleAuto) {
@@ -430,4 +433,22 @@ export function setReview(d: KycState, v: RevPreset) {
     d.eddRes = 'rejected';
   }
   ensureOffer(d);
+}
+
+/*
+  地址智能粘贴(12-17 决定):识别出的项覆盖该字段原有的值(含 RM / AgentX / 注册证书预填的),没识别出的保持原值。
+  回填的值按预填第三态呈现:记在 f.pasteVals 里,字段值还等于它时挂「Prefilled · From smart paste」;
+  客户一改就不相等,标签自然去掉(来源记 customer)。粘贴的原文与图片不进状态。
+*/
+export function applyAddrPaste(d: KycState, which: AddrWhich, r: ParsedAddr) {
+  const keys = ADDR_KEYS[which];
+  const vals: Record<string, string> = { ...(d.f.pasteVals ?? {}) };
+  (Object.keys(keys) as AddrPart[]).forEach((part) => {
+    const v = r[part];
+    if (!v)
+      return;
+    d.f[keys[part]] = v;
+    vals[keys[part]] = v;
+  });
+  d.f.pasteVals = vals;
 }

@@ -80,6 +80,22 @@
       "noUbo": "There is no UBO — declare the ultimate effective controller (UEC) instead",
       "hint": "This decides whether we need to identify UBOs, and which company documents you'll upload next.",
       "hintListed": "This decides whether we need to identify UBOs."
+    },
+    "paste": {
+      "btn": "Smart paste",
+      "ph": "Paste an address, or a screenshot or photo of one",
+      "choose": "Choose an image",
+      "imgHint": "JPG or PNG, up to 10 MB",
+      "go": "Recognise",
+      "going": "Recognising…",
+      "cancel": "Cancel",
+      "done": "Recognised — details filled in.",
+      "fail": "Sorry, we couldn't recognise it.",
+      "unavailable": "Smart paste isn't available right now. Please fill in the fields below.",
+      "warn": "This address looks like it's in {{found}}, not {{expected}}. Check it, or change the country in Company overview.",
+      "tag": "Prefilled · From smart paste",
+      "removeImage": "Remove image",
+      "pastedImage": "Pasted image"
     }
   }
 }

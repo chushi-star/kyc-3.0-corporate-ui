@@ -1,3 +1,4 @@
+export * from './address-paste';
 export * from './data';
 export * from './i18n-key';
 export * from './mutations';
