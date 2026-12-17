@@ -47,15 +47,17 @@ export function ServiceQuestionnaire({ n, Q, form }: { n: string; Q: Questionnai
 
       {scoped && <InfoStrip>{t('kycService.q.scopeOwnUse')}</InfoStrip>}
 
-      {qSecs(s, n).map(([sec, si]) => {
+      {/* 12-15:分区编号按实际展示的分区从 1 连续编(范围收窄后不跳号);存储 key 仍用原始序号 si */}
+      {qSecs(s, n).map(([sec, si], di) => {
         const qs = sec.qs.filter(q => !qOff(s, n, q, `s${si}_${q.id}`));
+        const no = di + 1;
 
         return (
-          <Section key={si} title={Q.num === 'sq' ? t('kycService.q.secSq', { no: si + 1, title: tx(sec.t) }) : t('kycService.q.secQ', { no: si + 1, title: tx(sec.t) })}>
+          <Section key={si} title={Q.num === 'sq' ? t('kycService.q.secSq', { no, title: tx(sec.t) }) : t('kycService.q.secQ', { no, title: tx(sec.t) })}>
             <div className="flex flex-col divide-y divide-(--border) rounded-lg border border-(--border) bg-(--surface)">
               {qs.map((q, qi) => (
                 <div key={q.id} className="px-4 py-5">
-                  <QItem ctx={ctx} q={q} p={`s${si}_${q.id}`} no={Q.num === 'sq' ? `${si + 1}.${qi + 1}` : `${qi + 1}.`} />
+                  <QItem ctx={ctx} q={q} p={`s${si}_${q.id}`} no={Q.num === 'sq' ? `${no}.${qi + 1}` : `${qi + 1}.`} />
                 </div>
               ))}
             </div>
