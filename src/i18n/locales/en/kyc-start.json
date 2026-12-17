@@ -102,7 +102,11 @@
         "usPerson": "Only if the company is a US tax resident",
         "notUsPerson": "Only if the company is not a US tax resident",
         "questionnaire": "Only if your questionnaire answers call for it"
-      }
+      },
+      "uploaded": "Uploaded — AgentX is reading it; what it finds will prefill the fields later",
+      "upload": "Upload",
+      "addAnother": "Add another file",
+      "remove": "Remove {{name}}"
     }
   }
 }

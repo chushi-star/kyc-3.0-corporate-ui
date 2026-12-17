@@ -37,7 +37,11 @@
       "name": "Full name",
       "dob": "Date of birth",
       "nat": "Nationality",
-      "own": "Ownership"
+      "own": "Ownership",
+      "res": "Country of residence",
+      "title": "Position",
+      "idExp": "ID expiry date",
+      "dobUnder18": "Date of birth (must be 18 or over)"
     },
     "stillNeeded": "Missing: {{list}}. ",
     "contactDetails": "Contact details",
@@ -92,12 +96,16 @@
       "role": "Role",
       "nat": "Nationality",
       "natPh": "Select",
-      "dirNameOnly": "Listed companies: we take directors from the exchange filings, so a name is all we need.",
       "own": "Ownership",
       "ownPh": "25 or more",
       "save": "Save",
       "addBtn": "Add",
-      "remove": "Remove"
+      "remove": "Remove",
+      "res": "Country of residence",
+      "title": "Position",
+      "titlePh": "e.g. Director, Finance Manager",
+      "idExp": "ID expiry date",
+      "idExpHint": "Read from the ID once it’s uploaded"
     },
     "toast": {
       "youSignatory": "You are an authorised signatory for this application",
@@ -122,7 +130,10 @@
       "authLetterFor": "Upload the authorisation letter for {{name}}",
       "contactMe": "Add your email and phone",
       "contactFor": "Add {{name}}'s email and phone",
-      "ownOver": "Ownership adds up to more than 100%"
+      "ownOver": "Ownership adds up to more than 100%",
+      "resRequired": "Select a country of residence",
+      "titleRequired": "Add the authorised signatory’s position",
+      "addedDirector": "Added a director — fill in their details on the card"
     },
     "ubo": {
       "noUbo": "No UBO identified. Declare UECs instead.",
@@ -138,7 +149,7 @@
       "byLink": "Provided on their link",
       "ownSuffix": "{{name}} · {{own}}%"
     },
-    "addDetails": "Add details",
-    "listSep": ", "
+    "listSep": ", ",
+    "dirIdOptHint": "Optional — we only need one director’s ID, whichever you choose"
   }
 }

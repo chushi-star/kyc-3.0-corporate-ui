@@ -18,6 +18,12 @@ export interface Person {
   own: string;
   dob?: string;
   nat?: string;
+  /** 居住国家 / 地区(ISO 码);和国籍同一口径,纯法定代表人不收 */
+  res?: string;
+  /** 职位:授权签署人必填,随关联人一起提交给下游(12-14 决定) */
+  title?: string;
+  /** 证件有效期(YYYY-MM-DD);交了身份证明的关联人必填,上传后由读件带入 */
+  idExp?: string;
   /** 预填来源(如 'your ID'、'annual report') */
   pre?: string;
   /** 用户自己加的 / 从文件识别的:只有这些可删 */

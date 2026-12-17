@@ -37,7 +37,11 @@
       "name": "姓名",
       "dob": "出生日期",
       "nat": "国籍",
-      "own": "持股比例"
+      "own": "持股比例",
+      "res": "居住国家 / 地区",
+      "title": "职位",
+      "idExp": "证件有效期",
+      "dobUnder18": "出生日期（须年满 18 岁）"
     },
     "stillNeeded": "缺少：{{list}}。",
     "contactDetails": "联系方式",
@@ -92,12 +96,16 @@
       "role": "角色",
       "nat": "国籍",
       "natPh": "请选择",
-      "dirNameOnly": "上市公司的董事名单取自交易所披露，只需要姓名。",
       "own": "持股比例",
       "ownPh": "25 或以上",
       "save": "保存",
       "addBtn": "添加",
-      "remove": "删除"
+      "remove": "删除",
+      "res": "居住国家 / 地区",
+      "title": "职位",
+      "titlePh": "例如 Director、Finance Manager",
+      "idExp": "证件有效期",
+      "idExpHint": "上传身份证明后自动读出"
     },
     "toast": {
       "youSignatory": "您是本次申请的授权签署人",
@@ -105,7 +113,7 @@
       "roleRequired": "请至少选择一个角色",
       "uboOwn": "最终受益人持股 25% 或以上",
       "dobRequired": "请填写出生日期",
-      "underage": "董事、授权签署人与 UBO 均须年满 18 周岁",
+      "underage": "董事、授权签署人与 UBO 都须年满 18 岁",
       "natRequired": "请选择国籍",
       "removed": "已删除 {{name}}",
       "addContactFirst": "请先填写 {{name}} 的邮箱和手机号",
@@ -122,7 +130,10 @@
       "authLetterFor": "请上传 {{name}} 的授权书",
       "contactMe": "请填写您的邮箱和手机号",
       "contactFor": "请填写 {{name}} 的邮箱和手机号",
-      "ownOver": "持股比例合计超过 100%"
+      "ownOver": "持股比例合计超过 100%",
+      "resRequired": "请选择居住国家 / 地区",
+      "titleRequired": "请填写授权签署人的职位",
+      "addedDirector": "已新增一位董事，请在卡片上补充资料"
     },
     "ubo": {
       "noUbo": "未识别出最终受益人，改为申报 UEC。",
@@ -138,7 +149,7 @@
       "byLink": "已在他本人的链接上提供",
       "ownSuffix": "{{name}} · {{own}}%"
     },
-    "addDetails": "补填信息",
-    "listSep": "、"
+    "listSep": "、",
+    "dirIdOptHint": "选填 —— 董事证件只要一位，哪一位都可以"
   }
 }

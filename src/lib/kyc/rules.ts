@@ -26,6 +26,19 @@ export function parseD(s: unknown): Date | null {
 export const monthsFromNow = (d: Date) => (d.getTime() - Date.now()) / (1000 * 60 * 60 * 24 * 30.44);
 export const ageOf = (d: Date) => (Date.now() - d.getTime()) / (1000 * 60 * 60 * 24 * 365.25);
 
+/* ---------------- 本期上线开关(12-14 决定) ---------------- */
+
+/**
+ * 香港 Hub 本期不触发:判定逻辑照常保留,但统一按 `MC SG` 走。
+ * 香港牌照下来后改回 `true`,`hkOnly` 相关的豁免(地址证明、活体)自动恢复。
+ */
+export const HK_HUB_LIVE = false;
+/**
+ * iAM Smart 本期不上线:入口与文案保留,但香港居民只收护照。
+ * 对接完成后改回 `true`,`govId` 会重新给出 iAM Smart。
+ */
+export const IAM_SMART_LIVE = false;
+
 /* ---------------- 公司基本面 ---------------- */
 
 /** 企业的「所在地」= 注册国 */
@@ -140,7 +153,8 @@ export const addNeedInv = (s: KycState) => needInv(s, s.add.sel) && !needInv(s);
 
 export function hubsFor(s: KycState, l: string[]): string[] {
   // D-13:Hub 也按加密资产属性判,与 RAA / DPT 协议同一口径
-  const r = [needRaq(s, l) ? 'MC SG' : (home(s) === 'SG' ? 'MC SG' : 'MC HK')];
+  // 12-14:HK_HUB_LIVE 为 false 时一律落 MC SG(本期不触发香港 Hub)
+  const r = [(needRaq(s, l) || !HK_HUB_LIVE) ? 'MC SG' : (home(s) === 'SG' ? 'MC SG' : 'MC HK')];
   if (needInv(s, l))
     r.push('ALF SG');
 
@@ -173,7 +187,8 @@ export const idSides = (s: KycState) => s.f.idType === 'id' ? ['front', 'back'] 
 export function govId(s: KycState): [string, string] | null {
   const rg = idRegion(s);
 
-  return rg === 'SG' ? ['singpass', 'Singpass'] : rg === 'HK' ? ['iamsmart', 'iAM Smart'] : null;
+  // 12-14:iAM Smart 本期不上线,香港居民只收护照
+  return rg === 'SG' ? ['singpass', 'Singpass'] : (rg === 'HK' && IAM_SMART_LIVE) ? ['iamsmart', 'iAM Smart'] : null;
 }
 export const lvOther = (s: KycState) => s.lv.v === 'shufti' ? 'jumio' : 'shufti';
 export const lvCanSwitch = (s: KycState) => !s.lv.tried.includes(lvOther(s));
@@ -334,15 +349,33 @@ export type Need = 'ID' | 'Address' | 'Liveness';
 
 export const me = (s: KycState) => s.people.find(p => p.me);
 export const designatedDirector = (s: KycState) => s.people.find(p => p.roles.includes('director'));
-/* 董事名单要收全:非上市带国籍,上市只要名字(交易所 / 年报取到的预填)。 */
-export const dirNameOnly = (s: KycState, p: Pick<Person, 'roles'>) => isListed(s) && !p.roles.some(r => r !== 'director');
+/*
+  12-14 决定:上市公司的纯董事不再是字段上的特例 —— 姓名 / 出生日期 / 国籍 / 居住国
+  与非上市公司的董事同一套必填(证件、地址证明、活体仍按 A2.3.1 免)。
+  这个判定保留但恒为 false;上市董事的值年报取到就预填,取不到由客户补填。
+*/
+export const dirNameOnly = (_s: KycState, _p: Pick<Person, 'roles'>) => false;
+/*
+  12-14 决定:只担任法定代表人的人,只收身份证明 —— 姓名、出生日期、证件有效期从证件读,
+  国籍、居住国家 / 地区、联系方式都不收(BR-04 收他的 ID 只为查 18 岁下限)。
+  同时担任别的角色时(如法定代表人兼董事)按那个角色的口径收。
+*/
+export const pureLegalRep = (p: Pick<Person, 'roles'>) => p.roles.length > 0 && p.roles.every(r => r === 'legalrep');
 /* 填表人本人的姓名 / 生日 / 国籍是年龄下限(A1.5 #2)、国籍判定(A1.5 #4)与名称筛查(BR-11)的输入,恒为必填 */
-export function needNat(s: KycState, p: Pick<Person, 'roles' | 'me'>): boolean {
+export function needNat(_s: KycState, p: Pick<Person, 'roles' | 'me'>): boolean {
   const r = p.roles;
+  if (pureLegalRep(p))
+    return false;
 
-  return !!p.me || r.includes('ubo') || r.includes('uec') || (!isListed(s) && r.includes('director'));
+  // 12-14:所有董事都必填国籍,上市与非上市同一口径
+  return !!p.me || r.includes('ubo') || r.includes('uec') || r.includes('director');
 }
-export const needDob = (s: KycState, p: Pick<Person, 'roles' | 'me'>) => !!p.me || !dirNameOnly(s, p);
+/** 12-14:全员必填出生日期(不再收「年龄」),18 岁下限按出生日期算 */
+export const needDob = (_s: KycState, _p: Pick<Person, 'roles' | 'me'>) => true;
+/** 居住国家 / 地区:和国籍同一口径;纯法定代表人不收。选择器同样不过滤任何国家 —— 判的就是这个值 */
+export const needRes = (s: KycState, p: Pick<Person, 'roles' | 'me'>) => needNat(s, p);
+/** 职位:授权签署人必填,随关联人一起提交给下游(12-14 决定) */
+export const needTitle = (p: Pick<Person, 'roles'>) => p.roles.includes('signatory');
 /** 不是填表人的授权签署人:自己的材料走他自己的那条链接,填表人代传不了 */
 export const byLink = (p: Pick<Person, 'roles' | 'me'>) => !p.me && p.roles.includes('signatory');
 
@@ -376,8 +409,6 @@ export function needs(s: KycState, p: Pick<Person, 'roles'>): Need[] {
       if (sg)
         add('Address');
     }
-    if (r.includes('director') && designatedDirector(s) === p)
-      add('ID');
   }
   // BR-04 第 2 行:只为查年龄收 ID,谁算法定代表人按法律定义
   if (r.includes('legalrep'))
@@ -385,8 +416,11 @@ export function needs(s: KycState, p: Pick<Person, 'roles'>): Need[] {
 
   return n;
 }
-/** 签署人一定要留邮箱与电话 —— 验证链接发给他本人 */
-export const needContact = (s: KycState, p: Pick<Person, 'roles' | 'me'>) => p.roles.includes('signatory') && (!p.me || isListed(s) || !hkOnly(s));
+/*
+  12-14 决定:邮箱与手机号只收授权签署人的 —— 董事、UBO / UEC、法定代表人都不收。
+  签署人一定要留 —— 不是填表人时验证链接发给他本人。
+*/
+export const needContact = (_s: KycState, p: Pick<Person, 'roles' | 'me'>) => p.roles.includes('signatory');
 export const needAuthLetter = (p: Pick<Person, 'roles'>) => p.roles.includes('signatory') && !p.roles.includes('director') && !p.roles.includes('ubo');
 /* BR-07 · company contact:公司另收一位联系人的邮箱与手机号;申报的授权签署人就是联系人时不另填 */
 export const ccAs = (s: KycState) => s.people.find(p => p.roles.includes('signatory') && needContact(s, p));
@@ -394,6 +428,12 @@ export const ccReuse = (s: KycState) => s.f.ccSame !== false && !!ccAs(s);
 export const ccReq = (s: KycState) => ccReuse(s) ? [] : ['ccFirst', 'ccLast', 'ccEmail', 'ccPhone'];
 
 export const pKey = (p: Pick<Person, 'id'>, x: Need) => `${x === 'ID' ? 'pid_' : 'ppoa_'}${p.id}`;
+
+/* 非上市公司的董事证件只要一位,哪一位由客户决定:
+   所以董事卡片上的证件是「可选上传位」,不进 needs();至少有一位交了就算满足(dirIdOk)。 */
+export const dirIdGot = (s: KycState, p: Pick<Person, 'id' | 'me'>) => p.me ? !!(s.f.pid_me || s.done.identity) : !!s.f[pKey(p, 'ID')];
+export const dirIdOpt = (s: KycState, p: Pick<Person, 'id' | 'roles'>) => !isListed(s) && p.roles.includes('director') && !needs(s, p).includes('ID');
+export const dirIdOk = (s: KycState) => s.people.some(p => p.roles.includes('director') && (p.me || dirIdGot(s, p)));
 
 /** 每项要求的已提供材料:[要求, 已提供内容 | null] */
 export function pDocs(s: KycState, p: Person): [Need, string | null][] {
@@ -420,17 +460,28 @@ export function pDocs(s: KycState, p: Person): [Need, string | null][] {
   });
 }
 /** 提取出来的 UBO 没走过抽屉,必填项要在列表这一层再查一遍 */
-export type PersonField = 'name' | 'dob' | 'nat' | 'own';
+export type PersonField = 'name' | 'dob' | 'dobUnder18' | 'nat' | 'res' | 'title' | 'own' | 'idExp';
 export function pMissing(s: KycState, p: Person): PersonField[] {
   const r: PersonField[] = [];
+  const d = parseD(p.dob);
   if (!p.name || p.name === 'You')
     r.push('name');
-  if (needDob(s, p) && !parseD(p.dob))
+  if (needDob(s, p) && !d)
     r.push('dob');
+  // A1.5 #2:未满 18 岁就地拦下(不置为不受理),所以也算这个人「还缺一项」
+  else if (d && ageOf(d) < 18)
+    r.push('dobUnder18');
   if (needNat(s, p) && !p.nat)
     r.push('nat');
+  if (needRes(s, p) && !p.res)
+    r.push('res');
+  if (needTitle(p) && !p.title)
+    r.push('title');
   if (p.roles.includes('ubo') && !(+p.own >= 25))
     r.push('own');
+  // 证件有效期:凡是交了(或要交)身份证明的都必填;本人的记在 f.idExpiry,不在这里
+  if ((needs(s, p).includes('ID') || (dirIdOpt(s, p) && dirIdGot(s, p))) && !byLink(p) && !p.me && !parseD(p.idExp))
+    r.push('idExp');
 
   return r;
 }
@@ -464,7 +515,8 @@ export function peopleReq(s: KycState): PeopleReq[] {
       : f.noUbo
         ? { k: 'uec', ok: P.some(p => p.roles.includes('uec')) }
         : { k: 'ubo', ok: P.some(p => p.roles.includes('ubo')) });
-    r.push({ k: 'director', ok: !!designatedDirector(s) });
+    // 至少一位董事交了证件(哪一位由客户决定)
+    r.push({ k: 'director', ok: dirIdOk(s) });
   }
   r.push({ k: 'signatory', ok: P.some(p => p.roles.includes('signatory')) });
   const inc = P.filter(p => pMissing(s, p).length);
@@ -630,12 +682,33 @@ export type MatItem
   = | { k: 'slot'; id: string; opts?: string[]; cond?: boolean }
     | { k: 'selfId' | 'uboId' | 'dirId' | 'poa' | 'auth' | 'inv'; cond?: boolean }
     | { k: 'irs'; form: string; cond?: 'usPerson' | 'notUsPerson' }
-    | { k: 'qdoc'; t: string; items: string[]; cond?: boolean }
+    | { k: 'qdoc'; t: string; items: string[]; cond?: boolean; key?: string }
     | { k: 'qup'; q: string; sub: string; cond?: boolean };
 
 const COI_DOC = 'Certificate of Incorporation';
 /** 这张清单只看「公司概况 + 所选服务」,不随后面交了什么而缩短(demo 的 matFixed):在一份只带这些字段的状态上算 */
 const MAT_BASE = ['coi', 'ppb', 'industry', 'industryL2', 'industryOther', 'listed', 'exchange', 'ticker', 'listcoParent', 'noUbo', 'email'];
+
+/*
+  12-14 决定:材料须知的每一条都能就地上传(PRD ONB-02 1.2.1 / ONB-01 1.4.2)。
+  这里给出「这一条的文件存到哪个 key」。公司文件与问卷材料直接落到它自己的槽位;
+  身份证明 / 地址证明 / 授权书这几条在这一步还不知道是谁的,先进 m* 这几个暂存 key,
+  由 `prepUpload` 解析出姓名后归到人名下(mutations.ts)。
+*/
+export function matFileKey(x: MatItem): string {
+  switch (x.k) {
+    case 'slot': return `doc_${x.id}`;
+    case 'selfId': return 'pid_me';
+    case 'uboId': return 'mUboId';
+    case 'dirId': return 'mDirId';
+    case 'poa': return 'mPoa';
+    case 'auth': return 'mAuth';
+    case 'inv': return 'invProof';
+    case 'irs': return x.form;
+    case 'qdoc': return x.key ?? `qdoc_${x.t}`;
+    case 'qup': return `qup_${x.q.replace(/\W+/g, '').slice(0, 24)}`;
+  }
+}
 
 export function materials(s: KycState): MatItem[] {
   const b = freshState();
@@ -676,7 +749,7 @@ export function materials(s: KycState): MatItem[] {
   if (n && Q) {
     (Q.docs ?? []).forEach((d) => {
       if (empty(b.f[qk(n, d.id)]))
-        r.push({ k: 'qdoc', t: d.t, items: d.items ?? [] });
+        r.push({ k: 'qdoc', t: d.t, items: d.items ?? [], key: qk(n, d.id) });
     });
     const seen = new Set<string>();
     const walk = (q: (typeof Q.sec)[number]['qs'][number], cond: boolean) => {
@@ -789,7 +862,14 @@ export function listedData(s: KycState): Fields {
     ...(hk ? A3('regAddr', '38/F, Two IFC', '8 Finance Street, Central') : A3('regAddr', '8 Marina Boulevard', 'Marina Bay Financial Centre', '018981')),
     regAddrCity: hk ? 'Hong Kong' : 'Singapore',
     incCountry: s.f.coi,
-    lcDirectors: ['Edward Lau (Chair)', 'Mei Ling Ho', 'Samuel Ng', '4 more'],
+    /* 年报取到几项就带几项(12-14 决定):姓名总有,出生日期 / 国籍 / 居住国视披露而定,
+       取不到的留空由客户在卡片上补填 —— 不要替客户编。 */
+    lcDirectors: [
+      { name: 'Edward Lau (Chair)', dob: '1962-08-03', nat: hk ? 'HK' : 'SG', res: hk ? 'HK' : 'SG' },
+      { name: 'Mei Ling Ho', nat: hk ? 'HK' : 'SG' },
+      { name: 'Samuel Ng' },
+      { name: '4 more' },
+    ],
     lcShareholders: ['Harbourline Family Trust 41%', 'Public float 59%'],
     turnover: '10,000,001 and above',
     ppb: s.f.coi,

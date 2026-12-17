@@ -98,6 +98,8 @@ const B2B_GOODS: string[] = ['Commodities', 'Used / second-hand goods', 'Luxury 
 export const QN: Record<string, Questionnaire> = {
   fi: { t: 'Financial Institution Onboarding Questionnaire', src: 'MetaComp Pte. Ltd. — Compliance Due Diligence Questionnaire', num: 'sq', sec: [
     { t: 'Understanding Your Business', qs: [
+      // 12-14 决定:自用判定改为直接问,不再从「开户目的只选了 Treasury」推断
+      { id: 'selfuse', q: 'Will you use MetaComp\'s services solely for your own operations?', t: 'yn', sub: 'Answer Yes if the account is only for your own treasury and operating needs, not for serving your own clients' },
       { id: 'type', q: 'What type of Financial Institution is your company?', t: 'multi', o: ['Payment Service Provider (FIAT)', 'Investment Manager / Fund', 'Digital Payment Token (DPT) Service Provider / Virtual Asset Service Provider (VASP)', 'Trust or Company Service Provider', 'Money Lender / Credit or Financing Provider', 'Bank (commercial, retail, or correspondent banking)', 'Money Changer and Remittance', 'Insurance'] },
       { id: 'cust', q: 'What types of customers do you have business dealings with?', t: 'multi', o: ['Individual', 'Corporate', 'Partnership', 'Trust / Legal arrangement', 'Financial Institutions', 'Others'], x: [QX('Please specify', 'Others', { id: 'other' })] },
       { id: 'rel', q: 'What is the intended relationship with MetaComp? Select the products and services you will be using.', t: 'multi', o: ['POBO (Payment on Behalf Of)', 'COBO (Collection on Behalf Of)', 'Cross-border Remittance', 'FX / Currency Exchange', 'Buy/Sell Crypto', 'Crypto-to-Crypto Exchange', 'Wealth Products'] },
@@ -132,12 +134,8 @@ export const QN: Record<string, Questionnaire> = {
       { id: 'out', q: 'Please describe any agents or outsourcing arrangements (where applicable).', t: 'ta', opt: 1 },
     ] },
   ],
-  // 自用（仅 Treasury）时只需 Section 1–3、10
-  scope: (f: Fields) => {
-    const p = f.q_fi_s0_purpose || [];
-
-    return p.length === 1 && p[0] === 'Treasury / liquidity management' ? [0, 1, 2, 9] : null;
-  }, docs: [
+  // 12-14 决定:自用(第 1 节第 1 题选 Yes)只需 Section 1–3、10;选 No 展示全部板块
+  scope: (f: Fields) => (f.q_fi_s0_selfuse === 'yes' ? [0, 1, 2, 9] : null), docs: [
     { id: 'docAml', t: 'AML/CTF Programme', items: ['AML/CTF policy and procedures, including KYC, EDD, KYC refresh, employee due diligence and training, transaction monitoring, SAR/STR, sanctions and PEP handling', 'Structure, position title and location of all department heads in Risk and Compliance (including CVs of key staff)', 'Copies of all regulatory licences or registrations', 'Details of any material outsourcing, particularly of Risk or Compliance functions'] },
     { id: 'docRisk', t: 'Risk Management & Governance', items: ['Anti-Bribery & Corruption policy and procedures', 'FATCA & CRS-related policy and procedures', 'Risk register', 'Customer complaint handling policy and procedures', 'Information security policy, including PCI-DSS certificate (where applicable)', 'Fraud risk policy and procedures (including investigations)', 'Breach reporting policy and procedures', 'Privacy policy and name of Privacy Officer (or equivalent)', 'Data retention policy and procedures', 'Data security policy and procedures', 'Information on any internal Quality Control / Quality Assurance or audit functions'] },
   ] },

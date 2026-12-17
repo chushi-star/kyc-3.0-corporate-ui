@@ -1,11 +1,13 @@
 import type { StepForm } from '../hooks/use-step-form';
-import type { Need, Person, Role } from '@/lib/kyc';
-import { AlertTriangleIcon, CheckIcon, ClockIcon, PencilIcon, ShieldCheckIcon, Trash2Icon } from 'lucide-react';
+import type { Need, Person, PersonField, Role } from '@/lib/kyc';
+import { AlertTriangleIcon, CheckIcon, ClockIcon, ShieldCheckIcon, Trash2Icon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { AppBadge, ContentCard, FormField, UserAvatar } from '@/components/common';
-import { Alert, AlertDescription, Button, Input } from '@/components/ui';
-import { byLink, needAuthLetter, needContact, needs, personStatus, pKey, pMissing, required } from '@/lib/kyc';
+import { AppBadge, ContentCard, DateInput, FormField, Select, UserAvatar } from '@/components/common';
+import { Alert, AlertDescription, Button, Input, InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui';
+import { ageOf, byLink, dirIdOpt, isListed, needAuthLetter, needContact, needDob, needNat, needRes, needs, needTitle, OFAC_UBO, parseD, personStatus, pKey, pMissing, required, RES_COUNTRIES, roleOpts } from '@/lib/kyc';
+import { useCountryName } from '@/lib/use-country-name';
+import { cn } from '@/lib/utils';
 import { useKyc, useKycStore } from '@/store';
 import { useGo } from '../utils/nav';
 import { firstName } from '../utils/people';
@@ -14,10 +16,11 @@ import { FieldRow, UploadField } from './fields';
 /** 模拟对方在自己的链接上完成核验要多久(ms),照 demo */
 const INVITE_MS = 3500;
 
+const toStr = (d: Date | null) => d ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` : '';
+
 interface PersonCardProps {
   person: Person;
   form: StepForm;
-  onEdit: (id: string) => void;
   /** 存盘拦截标红的联系方式字段(`email` / `phone`) */
   contactErr: string[];
   onContactFix: (field: 'email' | 'phone') => void;
@@ -25,12 +28,16 @@ interface PersonCardProps {
   onMeIdUploaded: () => void;
 }
 
-/** 名单里的一张人员卡:角色、核验状态、缺的资料、联系方式,以及他名下要传的材料 / 验证链接 / 本人活体 */
-export function PersonCard({ person: p, form, onEdit, contactErr, onContactFix, onMeIdUploaded }: PersonCardProps) {
+/**
+ * 名单里的一张人员卡。12-03 决定:姓名、角色、国籍这些**直接在卡片上改**,不弹抽屉、不先填表单。
+ * 顺序照 PRD 4.3:角色 → 这个人要交的材料 → 字段 → 联系方式(只有授权签署人有)。
+ */
+export function PersonCard({ person: p, form, contactErr, onContactFix, onMeIdUploaded }: PersonCardProps) {
   const { t } = useTranslation();
   const s = useKyc();
   const update = useKycStore(st => st.update);
   const go = useGo();
+  const countryName = useCountryName();
   const req = required(s, 'people');
   const st = personStatus(s, p);
   const n = needs(s, p);
@@ -42,14 +49,44 @@ export function PersonCard({ person: p, form, onEdit, contactErr, onContactFix, 
   const preLabel = p.pre === 'your ID' ? t('kycPeople.pre.yourId') : p.pre === 'annual report' ? t('kycPeople.pre.annualReport') : t('kycPeople.pre.other', { src: p.pre });
   // 本人的地址证明另有自己的 key(和个人线共用)
   const docKey = (x: Need) => p.me && x === 'Address' ? 'mePoa' : pKey(p, x);
+  const countryOptions = RES_COUNTRIES.map(([v, label]) => ({ value: v, label: countryName(v) === v ? label : countryName(v) }));
+  const idOpt = dirIdOpt(s, p);
+  // 证件有效期:交了(或要交)身份证明的关联人才有这一格;本人的记在 f.idExpiry
+  const showIdExp = (n.includes('ID') || idOpt) && !byLink(p) && !p.me;
+  const dobDate = parseD(p.dob);
+  const under18 = !!dobDate && ageOf(dobDate) < 18;
+  const missLabel = (x: PersonField) => t(`kycPeople.missing.${x}`);
+
+  /** 卡片上的字段直接写回这个人 */
+  const set = (patch: Partial<Person>) => update((d) => {
+    const q = d.people.find(x => x.id === p.id);
+    if (q)
+      Object.assign(q, patch);
+  });
 
   const setContact = (field: 'email' | 'phone', v: string) => {
-    update((d) => {
-      const q = d.people.find(x => x.id === p.id);
-      if (q)
-        q[field] = v;
-    });
+    set({ [field]: v } as Partial<Person>);
     onContactFix(field);
+  };
+
+  /** A1.5 #4:非上市企业的 UBO / UEC 国籍命中禁止客户名单(15 条)→ 整份申请不受理 */
+  const setNat = (v: string) => {
+    set({ nat: v });
+    if (!isListed(s) && p.roles.some(r => r === 'ubo' || r === 'uec') && OFAC_UBO.includes(v)) {
+      update((d) => {
+        d.rej = { msg: 'ownership', back: 'task/people' };
+      });
+      go('reject');
+    }
+  };
+
+  const toggleRole = (r: Role) => {
+    if (p.me && r === 'signatory') {
+      toast.info(t('kycPeople.toast.youSignatory'));
+
+      return;
+    }
+    set({ roles: p.roles.includes(r) ? p.roles.filter(x => x !== r) : [...p.roles, r] });
   };
 
   /** 不是填表人的授权签署人:材料与活体都在他自己的那条链接上做,这里只发起、只读状态 */
@@ -108,9 +145,6 @@ export function PersonCard({ person: p, form, onEdit, contactErr, onContactFix, 
           </div>
           <span className="typo-caption text-(--muted)">{p.roles.map(roleLabel).join(' · ')}</span>
         </div>
-        <Button variant="ghost" size="icon" aria-label={t('kycPeople.edit')} onClick={() => onEdit(p.id)}>
-          <PencilIcon />
-        </Button>
         {p.add && (
           <Button
             variant="ghost"
@@ -133,35 +167,36 @@ export function PersonCard({ person: p, form, onEdit, contactErr, onContactFix, 
         <Alert variant="warning">
           <AlertTriangleIcon />
           <AlertDescription className="block text-(--text)">
-            {t('kycPeople.stillNeeded', { list: miss.map(x => t(`kycPeople.missing.${x}`)).join(t('kycPeople.listSep')) })}
-            <button type="button" className="cursor-pointer font-bold text-(--accent) hover:underline" onClick={() => onEdit(p.id)}>
-              {t('kycPeople.addDetails')}
-            </button>
+            {t('kycPeople.stillNeeded', { list: miss.map(missLabel).join(t('kycPeople.listSep')) })}
           </AlertDescription>
         </Alert>
       )}
 
-      {needContact(s, p) && (
-        <div className="flex flex-col gap-3">
-          <span className="typo-body font-bold text-(--text)">{t('kycPeople.contactDetails')}</span>
-          <FieldRow>
-            {(['email', 'phone'] as const).map(fld => (
-              <FormField key={fld} label={t(`kycPeople.${fld}`)} required htmlFor={`p-${p.id}-${fld}`} error={contactErr.includes(fld) ? t('kyc.common.required') : undefined}>
-                <Input
-                  id={`p-${p.id}-${fld}`}
-                  type={fld === 'email' ? 'email' : 'tel'}
-                  inputMode={fld === 'email' ? 'email' : 'tel'}
-                  value={p[fld] ?? ''}
-                  placeholder={t(`kycPeople.${fld}Ph`)}
-                  aria-invalid={contactErr.includes(fld) || undefined}
-                  onChange={e => setContact(fld, e.target.value)}
-                />
-              </FormField>
-            ))}
-          </FieldRow>
-        </div>
-      )}
+      <FormField label={t('kycPeople.sheet.role')} required>
+        <div className="flex flex-wrap gap-2">
+          {roleOpts(s).map((r) => {
+            const on = p.roles.includes(r);
 
+            return (
+              <button
+                key={r}
+                type="button"
+                aria-pressed={on}
+                onClick={() => toggleRole(r)}
+                className={cn(
+                  'inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 typo-body transition-colors',
+                  on ? 'border-(--accent) bg-(--accent-subtle) text-(--accent)' : 'border-(--border) text-(--text) hover:bg-(--item-hover)',
+                )}
+              >
+                {on && <CheckIcon className="size-3.5" />}
+                {t(`kycPeople.role.${r}`)}
+              </button>
+            );
+          })}
+        </div>
+      </FormField>
+
+      {/* 材料排在字段之上:先交文件,字段多半能从文件里读出来(PRD 4.3) */}
       {!byLink(p) && docs.map(x => (
         <UploadField
           key={x}
@@ -173,6 +208,11 @@ export function PersonCard({ person: p, form, onEdit, contactErr, onContactFix, 
           onDone={p.me && x === 'ID' ? onMeIdUploaded : undefined}
         />
       ))}
+
+      {/* 非上市公司的董事证件只要一位,哪一位都可以 —— 其余董事这一格是选填 */}
+      {idOpt && !byLink(p) && !p.me && (
+        <UploadField form={form} name={pKey(p, 'ID')} label={needLabel('ID')} hint={t('kycPeople.dirIdOptHint')} required={false} />
+      )}
 
       {byLink(p) && (
         <div className="flex flex-col gap-2 rounded-lg border border-(--border) p-3">
@@ -196,6 +236,71 @@ export function PersonCard({ person: p, form, onEdit, contactErr, onContactFix, 
 
       {needAuthLetter(p) && (
         <UploadField form={form} name={`auth_${p.id}`} label={t('kycPeople.authLetter')} hint={t('kycPeople.authLetterHint')} required={req.includes(`auth_${p.id}`)} />
+      )}
+
+      {/* 字段:直接在卡片上改,值从证件 / 年报 / 名册读到的照样显示,可以改 */}
+      <FieldRow>
+        {/* 填表人本人的姓名在「本人核验」那一步从证件读出并确认,不在这里重复一格 */}
+        {!p.me && (
+          <FormField label={t('kycPeople.sheet.name')} required htmlFor={`p-${p.id}-name`}>
+            <Input id={`p-${p.id}-name`} value={p.name} placeholder={t('kycPeople.sheet.namePh')} onChange={e => set({ name: e.target.value })} />
+          </FormField>
+        )}
+        {needDob(s, p) && (
+          <FormField label={t('kycPeople.sheet.dob')} required error={under18 ? t('kycPeople.toast.underage') : undefined}>
+            <DateInput value={dobDate} onChange={d => set({ dob: toStr(d) })} max={new Date()} />
+          </FormField>
+        )}
+        {needTitle(p) && (
+          <FormField label={t('kycPeople.sheet.title')} required htmlFor={`p-${p.id}-title`}>
+            <Input id={`p-${p.id}-title`} value={p.title ?? ''} placeholder={t('kycPeople.sheet.titlePh')} onChange={e => set({ title: e.target.value })} />
+          </FormField>
+        )}
+        {showIdExp && (
+          <FormField label={t('kycPeople.sheet.idExp')} required={n.includes('ID')} hint={t('kycPeople.sheet.idExpHint')}>
+            <DateInput value={parseD(p.idExp)} onChange={d => set({ idExp: toStr(d) })} />
+          </FormField>
+        )}
+        {needNat(s, p) && (
+          <FormField label={t('kycPeople.sheet.nat')} required htmlFor={`p-${p.id}-nat`}>
+            {/* 刻意不过滤任何国家 —— A1.5 #4 判的就是这个值 */}
+            <Select id={`p-${p.id}-nat`} options={countryOptions} value={p.nat ?? ''} placeholder={t('kycPeople.sheet.natPh')} onChange={setNat} searchable />
+          </FormField>
+        )}
+        {needRes(s, p) && (
+          <FormField label={t('kycPeople.sheet.res')} required htmlFor={`p-${p.id}-res`}>
+            <Select id={`p-${p.id}-res`} options={countryOptions} value={p.res ?? ''} placeholder={t('kycPeople.sheet.natPh')} onChange={v => set({ res: v })} searchable />
+          </FormField>
+        )}
+        {p.roles.includes('ubo') && (
+          <FormField label={t('kycPeople.sheet.own')} required htmlFor={`p-${p.id}-own`}>
+            <InputGroup>
+              <InputGroupInput id={`p-${p.id}-own`} inputMode="numeric" value={p.own ?? ''} placeholder={t('kycPeople.sheet.ownPh')} onChange={e => set({ own: e.target.value })} />
+              <InputGroupAddon align="inline-end">%</InputGroupAddon>
+            </InputGroup>
+          </FormField>
+        )}
+      </FieldRow>
+
+      {needContact(s, p) && (
+        <div className="flex flex-col gap-3">
+          <span className="typo-body font-bold text-(--text)">{t('kycPeople.contactDetails')}</span>
+          <FieldRow>
+            {(['email', 'phone'] as const).map(fld => (
+              <FormField key={fld} label={t(`kycPeople.${fld}`)} required htmlFor={`p-${p.id}-${fld}`} error={contactErr.includes(fld) ? t('kyc.common.required') : undefined}>
+                <Input
+                  id={`p-${p.id}-${fld}`}
+                  type={fld === 'email' ? 'email' : 'tel'}
+                  inputMode={fld === 'email' ? 'email' : 'tel'}
+                  value={p[fld] ?? ''}
+                  placeholder={t(`kycPeople.${fld}Ph`)}
+                  aria-invalid={contactErr.includes(fld) || undefined}
+                  onChange={e => setContact(fld, e.target.value)}
+                />
+              </FormField>
+            ))}
+          </FieldRow>
+        </div>
       )}
 
       {/* 活体和上面的材料一样正常往下排,不另起一个框 */}

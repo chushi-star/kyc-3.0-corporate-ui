@@ -2,10 +2,11 @@
   会改状态的业务动作(移植自 demo9 的 A.* 与配套函数里「纯改状态」的那部分)。
   入参是可变草稿(store 的 `update` 传进来的副本),直接改;跳转、提示、模拟延迟这类界面行为留在各页面。
 */
+import type { Role } from './data';
 import type { ResetKind } from './rules';
 import type { KycState } from './types';
-import { CP_SSIC, MOCK_UBO, RAQ } from './data';
-import { company, crrmHigh, crrmOffer, fname, isListed, listedData, me, needInv, needRaq, slotOk, slots, slotType, titleCase } from './rules';
+import { CP_SSIC, MOCK_DIR, MOCK_UBO, RAQ } from './data';
+import { company, crrmHigh, crrmOffer, fname, isListed, listedData, me, mockId, needAuthLetter, needInv, needRaq, needs, pKey, slotOk, slots, slotType, titleCase } from './rules';
 import { freshState } from './types';
 
 /** 换资格条件:证明材料和声明重来;只换文件类型:已传的文件作废 */
@@ -88,14 +89,23 @@ export function ensureMe(d: KycState) {
   d.people.unshift({ id: 'me', me: true, name: d.f.fullName ? titleCase(d.f.fullName) : 'You', email: d.f.email ?? '', phone: '', roles: ['signatory'], own: '' });
 }
 
-/** 上市:交易所披露取到的董事直接预填进名单(只有名字),客户核对、可增可改 */
+/*
+  上市:交易所披露取到的董事直接预填进名单,客户核对、可增可改。
+  12-14 决定:这些董事的字段口径与非上市董事一致 —— 姓名 / 出生日期 / 国籍 / 居住国都必填。
+  年报取到的先带入(demo 的示例数据只有名字),取不到的由客户在卡片上补填。
+*/
 export function seedDirectors(d: KycState) {
   if (!isListed(d) || d.f.lcDirSeeded)
     return;
-  const list: string[] = d.f.lcDirectors ?? [];
-  list.forEach((nm, i) => {
-    if (!d.people.some(p => p.name === nm))
-      d.people.push({ id: `ld${i}`, name: nm, email: '', phone: '', roles: ['director'], own: '', pre: 'annual report', add: true });
+  // 旧数据是一串名字,新数据是对象:两种都认
+  type SeedDir = string | { name: string; dob?: string; nat?: string; res?: string };
+  const list: SeedDir[] = d.f.lcDirectors ?? [];
+  list.forEach((x, i) => {
+    const seed = typeof x === 'string' ? { name: x } : x;
+    if (d.people.some(p => p.name === seed.name))
+      return;
+    // 取到的带入,取不到的留空 —— 客户在卡片上补填
+    d.people.push({ id: `ld${i}`, name: seed.name, email: '', phone: '', roles: ['director'], own: '', pre: 'annual report', add: true, ...(seed.dob ? { dob: seed.dob } : {}), ...(seed.nat ? { nat: seed.nat } : {}), ...(seed.res ? { res: seed.res } : {}) });
   });
   if (list.length)
     d.f.lcDirSeeded = true;
@@ -114,6 +124,113 @@ export function extractUbo(d: KycState) {
     return;
   ensureMe(d);
   (MOCK_UBO[f.coi] ?? MOCK_UBO.x).forEach((u, i) => d.people.push({ id: `xu${i}`, name: u[0], email: '', phone: '', roles: ['ubo'], own: String(u[1]), add: true }));
+}
+
+/* 12-14:董事名册读出来的董事。名册上取到什么就带什么,取不到的(出生日期、居住国)留在卡片上让客户补 */
+export function extractDirs(d: KycState) {
+  const f = d.f;
+  if (isListed(d) || f.dirX)
+    return;
+  const slot = slots(d).find(x => x.id === 'dir');
+  if (!slot || !slotOk(d, slot))
+    return;
+  f.dirX = slotType(d, slot);
+  if (d.people.some(p => p.roles.includes('director')))
+    return;
+  ensureMe(d);
+  (MOCK_DIR[f.coi] ?? MOCK_DIR.x).forEach((x, i) => {
+    const hit = d.people.find(p => p.name === x[0]);
+    if (hit) {
+      if (!hit.roles.includes('director'))
+        hit.roles.push('director');
+      if (!hit.nat && x[1])
+        hit.nat = x[1];
+
+      return;
+    }
+    d.people.push({ id: `xd${i}`, name: x[0], email: '', phone: '', roles: ['director'], own: '', nat: x[1] || undefined, add: true, pre: 'director register' });
+  });
+}
+
+/*
+  12-14 决定:材料须知的每一条都能就地上传(PRD ONB-02 1.2.1 / ONB-01 1.4.2)。
+  文件先入它自己的 key,再按这一行的含义归位 —— 公司文件就地读件,身份证明归到人名下,
+  地址证明与授权书按姓名匹配;匹配不上的留在原处,走到那一步再指给人。
+  解析出来的字段都是预填:挂来源(`pre`),客户走到那一步确认。
+*/
+export function prepUpload(d: KycState, key: string, file?: { name: string; size: number }) {
+  addFile(d, key, file);
+  const fs = d.files[key] ?? [];
+  const last = fs[fs.length - 1];
+  if (!last)
+    return;
+  // 归位是「同时记在那个人名下」,不是从本行搬走 —— 本行仍显示传了什么
+  const fileAt = (to: string) => {
+    const t = [...(d.files[to] ?? []), last];
+    d.files[to] = t;
+    d.f[to] = t.map(x => x.n).join(', ');
+  };
+
+  if (key === 'doc_coi' && !isListed(d) && d.f.coSrc !== 'corppass') {
+    d.f.coSrc = 'coi';
+    Object.assign(d.f, company(d), { coOcr: true });
+  }
+  if (key === 'doc_own')
+    extractUbo(d);
+  if (key === 'doc_dir')
+    extractDirs(d);
+  if (key === 'pid_me') {
+    const m = mockId(d);
+    d.f.idType = d.f.idType || 'passport';
+    Object.assign(d.f, { fullName: m.fullName, dob: m.dob, idNo: m.idNo, idExpiry: m.idExpiry, nationality: d.f.nationality || d.f.coi });
+    ensureMe(d);
+    const p0 = me(d);
+    if (p0) {
+      p0.name = titleCase(String(m.fullName));
+      p0.dob = String(m.dob);
+      p0.nat = p0.nat || d.f.nationality;
+      p0.pre = 'your ID';
+    }
+  }
+  if (key === 'mUboId' || key === 'mDirId') {
+    const role: Role = key === 'mUboId' ? 'ubo' : 'director';
+    ensureMe(d);
+    let p = d.people.find(x => !x.me && x.roles.includes(role) && !(d.files[pKey(x, 'ID')] ?? []).length);
+    if (!p) {
+      // 证件上的姓名:这一行传的是谁,就按这一行的角色取名单里下一个还没出现过的名字
+      const src: [string, string | number][] = role === 'ubo' ? (MOCK_UBO[d.f.coi] ?? MOCK_UBO.x) : (MOCK_DIR[d.f.coi] ?? MOCK_DIR.x);
+      const hit = src.find(x => !d.people.some(q => q.name === x[0]));
+      p = {
+        id: `mp${d.people.length}${Date.now() % 9973}`,
+        name: hit ? hit[0] : '',
+        email: '',
+        phone: '',
+        own: role === 'ubo' ? String((hit && typeof hit[1] === 'number' ? hit[1] : 25)) : '',
+        nat: role === 'director' && hit && typeof hit[1] === 'string' ? hit[1] : undefined,
+        roles: [role],
+        add: true,
+      };
+      d.people.push(p);
+    }
+    const m = mockId(d);
+    if (!p.name)
+      p.name = titleCase(String(m.fullName));
+    p.dob = p.dob || String(m.dob);
+    p.nat = p.nat || d.f.coi;
+    p.idExp = p.idExp || String(m.idExpiry);
+    p.pre = 'their ID';
+    fileAt(pKey(p, 'ID'));
+  }
+  if (key === 'mPoa') {
+    const p = d.people.find(x => needs(d, x).includes('Address') && !(d.files[x.me ? 'mePoa' : pKey(x, 'Address')] ?? []).length);
+    if (p)
+      fileAt(p.me ? 'mePoa' : pKey(p, 'Address'));
+  }
+  if (key === 'mAuth') {
+    const p = d.people.find(x => needAuthLetter(x));
+    if (p)
+      fileAt(`auth_${p.id}`);
+  }
 }
 
 /**

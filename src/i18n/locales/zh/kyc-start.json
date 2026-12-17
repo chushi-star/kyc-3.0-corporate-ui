@@ -102,7 +102,11 @@
         "usPerson": "仅在公司是美国税务居民时需要",
         "notUsPerson": "仅在公司不是美国税务居民时需要",
         "questionnaire": "仅在问卷回答涉及时需要"
-      }
+      },
+      "uploaded": "已上传 —— AgentX 正在读取，解析到的信息会预填到后面的字段",
+      "upload": "上传",
+      "addAnother": "再传一份",
+      "remove": "删除 {{name}}"
     }
   }
 }

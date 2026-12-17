@@ -1,4 +1,3 @@
-import type { PersonDraft } from '../components/people-person-dialog';
 import type { KycState, PeopleReq } from '@/lib/kyc';
 import { createFileRoute } from '@tanstack/react-router';
 import { useMount } from 'ahooks';
@@ -13,7 +12,6 @@ import { useKyc, useKycStore } from '@/store';
 import { FieldRow, SwitchField, TextField } from '../components/fields';
 import { FlowPage, Section } from '../components/flow-page';
 import { PersonCard } from '../components/people-person-card';
-import { PersonDialog } from '../components/people-person-dialog';
 import { scrollToFirstError, useStepForm } from '../hooks/use-step-form';
 import { useGo } from '../utils/nav';
 import { firstName } from '../utils/people';
@@ -32,7 +30,7 @@ const uboTotal = (s: KycState) => s.people.reduce((a, p) => a + (p.roles.include
 /**
  * UBO、董事与授权签署人(A2.2.1 #12/#13/#15、A2.3.1 #16)。
  * 所有权声明(上市母公司 / 无 UBO)已挪到「公司信息」页(`OwnershipDecl`),这里只读它的结果。
- * 名单在 `s.people`(不在表单值袋里),人员资料走抽屉;表单只管各人名下的上传件与 company contact。
+ * 名单在 `s.people`(不在表单值袋里),人员资料直接在卡片上改(12-03 决定,不弹抽屉);表单只管各人名下的上传件与 company contact。
  * 存盘前照 demo 的顺序逐条拦:名单要求 → 本人核验 → 其他人材料 → 验证链接 → 授权书 → 签署人联系方式 → 必填 → 持股合计。
  */
 function People() {
@@ -41,7 +39,6 @@ function People() {
   const update = useKycStore(st => st.update);
   const go = useGo();
   const listed = isListed(s);
-  const [drawer, setDrawer] = useState<{ id: string | null; draft: PersonDraft } | null>(null);
   const [contactErr, setContactErr] = useState<ContactErr>(null);
 
   const reqLabel = (r: PeopleReq) => r.k === 'incomplete' ? t('kycPeople.req.incomplete', { count: r.n }) : t(`kycPeople.req.${r.k}`);
@@ -131,10 +128,12 @@ function People() {
     toast.success(t('kycPeople.toast.readFromId'));
   };
 
-  const openEdit = (id: string) => {
-    const p = s.people.find(x => x.id === id);
-    if (p)
-      setDrawer({ id, draft: structuredClone(p) });
+  /* 12-03:点 Add person 直接在列表末尾新增一张卡片,角色默认 Director,资料在卡片上填 */
+  const addPersonDirect = () => {
+    update((d) => {
+      d.people.push({ id: `p${Date.now()}`, name: '', email: '', phone: '', own: '', roles: ['director'], add: true });
+    });
+    toast.success(t('kycPeople.toast.addedDirector'));
   };
 
   const req = peopleReq(s);
@@ -169,7 +168,6 @@ function People() {
             key={p.id}
             person={p}
             form={form}
-            onEdit={openEdit}
             contactErr={contactErr?.id === p.id ? contactErr.fields : []}
             onContactFix={field => setContactErr(e => e && e.id === p.id ? { ...e, fields: e.fields.filter(x => x !== field) } : e)}
             onMeIdUploaded={onMeIdUploaded}
@@ -177,7 +175,7 @@ function People() {
         ))}
         <button
           type="button"
-          onClick={() => setDrawer({ id: null, draft: { roles: [] } })}
+          onClick={addPersonDirect}
           className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-(--border-strong) px-4 py-3.5 typo-body font-bold text-(--accent) transition-colors hover:bg-(--item-hover-subtle)"
         >
           <PlusIcon className="size-4" />
@@ -197,8 +195,6 @@ function People() {
           </FieldRow>
         )}
       </Section>
-
-      <PersonDialog id={drawer?.id ?? null} initial={drawer?.draft ?? null} onClose={() => setDrawer(null)} />
 
     </FlowPage>
   );
