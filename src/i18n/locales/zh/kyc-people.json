@@ -150,6 +150,7 @@
       "ownSuffix": "{{name}} · {{own}}%"
     },
     "listSep": "、",
-    "dirIdOptHint": "选填 —— 董事证件只要一位，哪一位都可以"
+    "dirIdOptHint": "选填 —— 董事证件只要一位，哪一位都可以",
+    "uecFormHint": "使用我方模板，由一位董事签字"
   }
 }

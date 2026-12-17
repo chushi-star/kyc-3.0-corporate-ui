@@ -78,7 +78,8 @@
       "title": "Company ownership",
       "listcoParent": "The company is 50% or more owned by a listed company",
       "noUbo": "There is no UBO — declare the ultimate effective controller (UEC) instead",
-      "hint": "This decides whether we need to identify UBOs, and which company documents you'll upload next."
+      "hint": "This decides whether we need to identify UBOs, and which company documents you'll upload next.",
+      "hintListed": "This decides whether we need to identify UBOs."
     }
   }
 }

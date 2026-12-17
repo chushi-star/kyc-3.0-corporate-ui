@@ -52,8 +52,7 @@
       },
       "people": {
         "title": "UBOs, directors & signatories",
-        "titleListed": "Directors & signatories",
-        "descListed": "Directors prefilled from the exchange filings",
+        "descListed": "Directors and substantial shareholders prefilled from the exchange filings",
         "desc": ""
       },
       "business": {

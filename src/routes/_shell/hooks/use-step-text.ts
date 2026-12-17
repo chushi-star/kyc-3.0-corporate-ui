@@ -15,7 +15,8 @@ export function useStepText(): (id: string) => { title: string; desc: string } {
       case 'company':
         return { title, desc: isListed(s) ? t('kyc.step.company.descListed', { exchange: s.f.exchange }) : s.f.coi === 'SG' ? t('kyc.step.company.descSg') : t('kyc.step.company.desc') };
       case 'people':
-        return isListed(s) ? { title: t('kyc.step.people.titleListed'), desc: t('kyc.step.people.descListed') } : { title, desc: '' };
+        // 12-16:上市也识别 UBO,标题与非上市一致
+        return { title, desc: isListed(s) ? t('kyc.step.people.descListed') : '' };
       case 'indck': {
         const ck = indCk(s);
 

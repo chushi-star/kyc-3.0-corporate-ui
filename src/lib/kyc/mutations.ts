@@ -91,6 +91,7 @@ export function ensureMe(d: KycState) {
 
 /*
   上市:交易所披露取到的董事直接预填进名单,客户核对、可增可改。
+  12-16 决定:年报里的主要股东持股 ≥ 25% 的预填为 UBO 卡片(`Public float` 这类跳过);已声明无 UBO 时不建。
   12-14 决定:这些董事的字段口径与非上市董事一致 —— 姓名 / 出生日期 / 国籍 / 居住国都必填。
   年报取到的先带入(demo 的示例数据只有名字),取不到的由客户在卡片上补填。
 */
@@ -107,6 +108,15 @@ export function seedDirectors(d: KycState) {
     // 取到的带入,取不到的留空 —— 客户在卡片上补填
     d.people.push({ id: `ld${i}`, name: seed.name, email: '', phone: '', roles: ['director'], own: '', pre: 'annual report', add: true, ...(seed.dob ? { dob: seed.dob } : {}), ...(seed.nat ? { nat: seed.nat } : {}), ...(seed.res ? { res: seed.res } : {}) });
   });
+  if (!d.f.noUbo) {
+    const holders: string[] = d.f.lcShareholders ?? [];
+    holders.forEach((h, i) => {
+      const m = /^(.*\S)\s+(\d+(?:\.\d+)?)\s*%$/.exec(h.trim());
+      if (!m || /public float/i.test(m[1]) || +m[2] < 25 || d.people.some(p => p.name === m[1]))
+        return;
+      d.people.push({ id: `lu${i}`, name: m[1], email: '', phone: '', roles: ['ubo'], own: m[2], pre: 'annual report', add: true });
+    });
+  }
   if (list.length)
     d.f.lcDirSeeded = true;
 }

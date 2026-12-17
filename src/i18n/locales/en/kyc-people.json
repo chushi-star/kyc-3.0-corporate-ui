@@ -150,6 +150,7 @@
       "ownSuffix": "{{name}} · {{own}}%"
     },
     "listSep": ", ",
-    "dirIdOptHint": "Optional — we only need one director’s ID, whichever you choose"
+    "dirIdOptHint": "Optional — we only need one director’s ID, whichever you choose",
+    "uecFormHint": "Use our template, signed by a director"
   }
 }

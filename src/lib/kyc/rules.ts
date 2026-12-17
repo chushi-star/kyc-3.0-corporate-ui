@@ -385,28 +385,17 @@ export function needs(s: KycState, p: Pick<Person, 'roles'>): Need[] {
     if (!n.includes(x))
       n.push(x);
   };
-  if (isListed(s)) {
-    // 授权签署人是唯一能代表公司签字的人,证件无条件要收;地址证明与活体仍按 Hub 判(仅 MC HK 时免)
-    if (r.includes('signatory')) {
-      add('ID');
-      if (sg) {
-        add('Address');
-        add('Liveness');
-      }
-    }
+  // 12-16 / 12-17 决定:上市与非上市同一口径(上市也识别 UBO,超出 A2.3.1 的加严)
+  if (r.includes('ubo') || r.includes('uec')) {
+    add('ID');
+    if (sg)
+      add('Address');
   }
-  else {
-    if (r.includes('ubo') || r.includes('uec')) {
-      add('ID');
-      if (sg)
-        add('Address');
-    }
-    if (r.includes('signatory')) {
-      add('ID');
-      add('Liveness');
-      if (sg)
-        add('Address');
-    }
+  if (r.includes('signatory')) {
+    add('ID');
+    add('Liveness');
+    if (sg)
+      add('Address');
   }
   // BR-04 第 2 行:只为查年龄收 ID,谁算法定代表人按法律定义
   if (r.includes('legalrep'))
@@ -427,10 +416,12 @@ export const ccReq = (s: KycState) => ccReuse(s) ? [] : ['ccFirst', 'ccLast', 'c
 
 export const pKey = (p: Pick<Person, 'id'>, x: Need) => `${x === 'ID' ? 'pid_' : 'ppoa_'}${p.id}`;
 
-/* 非上市公司的董事证件只要一位,哪一位由客户决定:
+/* 董事证件只要一位,哪一位由客户决定(12-17 起上市公司同样先收,超出 A2.3.1 的加严):
    所以董事卡片上的证件是「可选上传位」,不进 needs();至少有一位交了就算满足(dirIdOk)。 */
 export const dirIdGot = (s: KycState, p: Pick<Person, 'id' | 'me'>) => p.me ? !!(s.f.pid_me || s.done.identity) : !!s.f[pKey(p, 'ID')];
-export const dirIdOpt = (s: KycState, p: Pick<Person, 'id' | 'roles'>) => !isListed(s) && p.roles.includes('director') && !needs(s, p).includes('ID');
+export const dirIdOpt = (s: KycState, p: Pick<Person, 'id' | 'roles'>) => p.roles.includes('director') && !needs(s, p).includes('ID');
+/** 12-17:上市申报 UEC 时没有公司文件模块,UEC 声明表收在 UEC 本人的卡片上(模板同非上市);材料须知那一行传过就算 */
+export const uecFormOnCard = (s: KycState, p: Pick<Person, 'roles'>) => isListed(s) && !!s.f.noUbo && p.roles.includes('uec') && !s.f.doc_uec;
 export const dirIdOk = (s: KycState) => s.people.some(p => p.roles.includes('director') && (p.me || dirIdGot(s, p)));
 
 /** 每项要求的已提供材料:[要求, 已提供内容 | null] */
@@ -507,15 +498,14 @@ export function peopleReq(s: KycState): PeopleReq[] {
   const P = s.people;
   const f = s.f;
   const r: PeopleReq[] = [];
-  if (!isListed(s)) {
-    r.push(f.listcoParent
-      ? { k: 'uboExempt', ok: true }
-      : f.noUbo
-        ? { k: 'uec', ok: P.some(p => p.roles.includes('uec')) }
-        : { k: 'ubo', ok: P.some(p => p.roles.includes('ubo')) });
-    // 至少一位董事交了证件(哪一位由客户决定)
-    r.push({ k: 'director', ok: dirIdOk(s) });
-  }
+  // 12-16 / 12-17:上市与非上市同一套硬要求(上市没有「母公司上市」这一项,listcoParent 恒为空)
+  r.push(f.listcoParent
+    ? { k: 'uboExempt', ok: true }
+    : f.noUbo
+      ? { k: 'uec', ok: P.some(p => p.roles.includes('uec')) }
+      : { k: 'ubo', ok: P.some(p => p.roles.includes('ubo')) });
+  // 至少一位董事交了证件(哪一位由客户决定)
+  r.push({ k: 'director', ok: dirIdOk(s) });
   r.push({ k: 'signatory', ok: P.some(p => p.roles.includes('signatory')) });
   const inc = P.filter(p => pMissing(s, p).length);
   if (inc.length)
@@ -523,12 +513,12 @@ export function peopleReq(s: KycState): PeopleReq[] {
 
   return r;
 }
-/** 可选角色:上市公司只有董事、签署人、法定代表人三种(UBO 由交易所披露);UEC 只在声明无 UBO 时出现 */
+/** 可选角色:上市与非上市一样(12-16);UEC 只在声明无 UBO 时出现,声明了无 UBO 就没有 UBO */
 export function roleOpts(s: KycState): Role[] {
   const all: Role[] = ['director', 'ubo', 'uec', 'signatory', 'legalrep'];
 
   return all
-    .filter(r => isListed(s) ? ['director', 'signatory', 'legalrep'].includes(r) : r !== 'uec' || s.f.noUbo)
+    .filter(r => r !== 'uec' || s.f.noUbo)
     .filter(r => !(r === 'ubo' && s.f.noUbo));
 }
 
@@ -561,6 +551,7 @@ export function required(s: KycState, id: string): string[] {
       return [
         ...s.people.filter(p => !byLink(p)).flatMap(p => needs(s, p).filter(x => x !== 'Liveness').map(x => p.me && x === 'Address' ? 'mePoa' : pKey(p, x))),
         ...s.people.filter(p => needAuthLetter(p)).map(p => `auth_${p.id}`),
+        ...s.people.filter(p => uecFormOnCard(s, p)).map(p => `uecf_${p.id}`),
         ...ccReq(s),
       ];
     case 'tax':
@@ -729,9 +720,12 @@ export function materials(s: KycState): MatItem[] {
       r.push({ k: 'slot', id: d.id, opts: viaCoi ? d.opts?.filter(x => x !== COI_DOC) : d.opts, cond: viaCoi });
     });
   }
+  // 12-17:上市申报 UEC 时也要 UEC 声明表(没有公司文件模块,传了之后归到 UEC 本人名下)
+  if (listed && b.f.noUbo)
+    r.push({ k: 'slot', id: 'uec' });
   r.push({ k: 'selfId' });
-  if (!listed)
-    r.push({ k: 'uboId' }, { k: 'dirId' });
+  // 12-16 / 12-17:上市也识别 UBO、也先收一位董事的证件
+  r.push({ k: 'uboId' }, { k: 'dirId' });
   if (!hkOnly(b))
     r.push({ k: 'poa' });
   r.push({ k: 'auth', cond: true });

@@ -144,7 +144,7 @@ function People() {
   return (
     <FlowPage
       route={ROUTE}
-      title={listed ? t('kyc.step.people.titleListed') : t('kyc.step.people.title')}
+      title={t('kyc.step.people.title')}
       back={s.ret || prevStep(s, ROUTE)}
       footer={<Button size="lg" onClick={submit}>{t('kyc.common.saveAndContinue')}</Button>}
     >
@@ -159,7 +159,7 @@ function People() {
         {req.map(r => (
           <AppBadge key={r.k} tone={r.ok ? 'success' : 'neutral'} icon={r.ok ? <CheckIcon /> : <PlusIcon />}>{reqLabel(r)}</AppBadge>
         ))}
-        {!listed && own > 0 && <AppBadge tone={own > 100 ? 'danger' : 'neutral'}>{t('kycPeople.ownDeclared', { own })}</AppBadge>}
+        {own > 0 && <AppBadge tone={own > 100 ? 'danger' : 'neutral'}>{t('kycPeople.ownDeclared', { own })}</AppBadge>}
       </div>
 
       <div className="flex flex-col gap-3">

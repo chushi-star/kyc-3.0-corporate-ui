@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { AppBadge, ContentCard, DateInput, FormField, Select, UserAvatar } from '@/components/common';
 import { Alert, AlertDescription, Button, Input, InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui';
-import { ageOf, byLink, dirIdOpt, isListed, needAuthLetter, needContact, needDob, needNat, needRes, needs, needTitle, OFAC_UBO, parseD, personStatus, pKey, pMissing, required, RES_COUNTRIES, roleOpts } from '@/lib/kyc';
+import { ageOf, byLink, dirIdOpt, needAuthLetter, needContact, needDob, needNat, needRes, needs, needTitle, OFAC_UBO, parseD, personStatus, pKey, pMissing, required, RES_COUNTRIES, roleOpts, uecFormOnCard } from '@/lib/kyc';
 import { useCountryName } from '@/lib/use-country-name';
 import { cn } from '@/lib/utils';
 import { useKyc, useKycStore } from '@/store';
@@ -69,10 +69,10 @@ export function PersonCard({ person: p, form, contactErr, onContactFix, onMeIdUp
     onContactFix(field);
   };
 
-  /** A1.5 #4:非上市企业的 UBO / UEC 国籍命中禁止客户名单(15 条)→ 整份申请不受理 */
+  /** A1.5 #4:UBO / UEC 国籍命中禁止客户名单 → 整份申请不受理(12-16 起上市同样适用) */
   const setNat = (v: string) => {
     set({ nat: v });
-    if (!isListed(s) && p.roles.some(r => r === 'ubo' || r === 'uec') && OFAC_UBO.includes(v)) {
+    if (p.roles.some(r => r === 'ubo' || r === 'uec') && OFAC_UBO.includes(v)) {
       update((d) => {
         d.rej = { msg: 'ownership', back: 'task/people' };
       });
@@ -236,6 +236,11 @@ export function PersonCard({ person: p, form, contactErr, onContactFix, onMeIdUp
 
       {needAuthLetter(p) && (
         <UploadField form={form} name={`auth_${p.id}`} label={t('kycPeople.authLetter')} hint={t('kycPeople.authLetterHint')} required={req.includes(`auth_${p.id}`)} />
+      )}
+
+      {/* 12-17:上市申报 UEC 没有公司文件模块,UEC 声明表收在 UEC 本人的卡片上 */}
+      {uecFormOnCard(s, p) && (
+        <UploadField form={form} name={`uecf_${p.id}`} label={t('kyc.slot.uec.name')} hint={t('kycPeople.uecFormHint')} required={req.includes(`uecf_${p.id}`)} />
       )}
 
       {/* 字段:直接在卡片上改,值从证件 / 年报 / 名册读到的照样显示,可以改 */}

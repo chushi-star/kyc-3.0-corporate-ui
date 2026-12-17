@@ -253,7 +253,7 @@ function Page() {
           )}
         </Section>
 
-        {!L && <OwnershipDecl onChanged={resync} />}
+        <OwnershipDecl onChanged={resync} />
 
         {!L && ssic && (
           <Section title={t('kycCompany.company.activity')} extra={srcTag}>
