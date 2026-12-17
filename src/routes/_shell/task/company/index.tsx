@@ -5,11 +5,12 @@ import { ChevronRightIcon, FileUpIcon } from 'lucide-react';
 import { useEffect } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { ContentCard, FormField, ReadOnlyValue } from '@/components/common';
+import { ContentCard, FormField, InfoStrip, ReadOnlyValue } from '@/components/common';
 import { Button, Spinner } from '@/components/ui';
-import { CP_SSIC, isListed, nextStep, prevStep, required, useKycText } from '@/lib/kyc';
+import { CO_TYPES, CP_SSIC, empty, isListed, nextStep, prevStep, required, useKycText } from '@/lib/kyc';
 import { useFieldFx, useKyc, useKycStore } from '@/store';
-import { CountryField, DateField, FieldRow, FlowPage, Section, TextField, UploadField } from '../../components';
+import { DateField, FieldRow, FlowPage, Section, SelectField, SwitchField, TextField, UploadField } from '../../components';
+import { OwnershipDecl } from '../../components/ownership-decl';
 import { SourceTag } from '../../components/company-parts';
 import { useStepForm } from '../../hooks';
 import { useGo } from '../../utils';
@@ -102,6 +103,7 @@ function Page() {
             <Button size="lg" className="w-full" onClick={() => pickSrc('corppass')}>
               <Trans t={t} i18nKey="kycCompany.src.verifyWith" components={{ b: <b className="font-bold" /> }} />
             </Button>
+            <p className="typo-caption text-(--muted)">{t('kycCompany.src.corppassNote')}</p>
             <h2 className="typo-body font-semibold text-(--muted)">{t('kycCompany.src.orUpload')}</h2>
           </>
         )}
@@ -123,6 +125,8 @@ function Page() {
   }
 
   const req = new Set(required(s, 'company'));
+  // Myinfo Business 带回来的字段置灰、这里不能改(要改得换一种方式);没带回值的仍可填
+  const locked = (k: string) => src === 'corppass' && !!f.coFromCp && !empty(f[k]);
   const another = (
     <button type="button" className="cursor-pointer typo-body font-semibold text-(--accent) transition-colors hover:text-(--accent-hover)" onClick={() => pickSrc('')}>
       {t('kycCompany.src.another')}
@@ -139,19 +143,21 @@ function Page() {
       label={f.coi === 'SG' ? t('kycCompany.company.regNoUen') : t('kycCompany.company.regNo')}
       placeholder={f.coi === 'SG' ? t('kycCompany.company.regNoPh') : undefined}
       required={req.has('regNo')}
+      readOnly={locked('regNo')}
     />
   );
   // 上市:法定名称在前、注册编号在后,且不分「公司」小节(交易所披露整块带出)
   const coFields = (
     <>
       {!L && regNo}
-      <TextField form={form} name="coName" label={t('kycCompany.company.coName')} required={req.has('coName')} />
+      <TextField form={form} name="coName" label={t('kycCompany.company.coName')} required={req.has('coName')} readOnly={locked('coName')} />
+      <TextField form={form} name="coNameEn" label={t('kycCompany.company.coNameEn')} placeholder={t('kycCompany.company.coNameEnPh')} required={req.has('coNameEn')} />
       {L && regNo}
-      <TextField form={form} name="coType" label={t('kycCompany.company.coType')} placeholder={t('kycCompany.company.coTypePh')} required={req.has('coType')} />
-      <FieldRow>
-        <DateField form={form} name="incDate" label={t('kycCompany.company.incDate')} required={req.has('incDate')} maxToday />
-        <CountryField form={form} name="incCountry" list="home" label={t('kycCompany.company.incCountry')} required={req.has('incCountry')} />
-      </FieldRow>
+      <DateField form={form} name="incDate" label={t('kycCompany.company.incDate')} required={req.has('incDate')} maxToday />
+      <SelectField form={form} name="coType" label={t('kycCompany.company.coType')} required={req.has('coType')} options={CO_TYPES.map(v => ({ value: v, label: tx(v) }))} />
+      {f.coType === 'Other' && (
+        <TextField form={form} name="coTypeOther" label={t('kycCompany.company.coTypeOther')} placeholder={t('kycCompany.company.coTypeOtherPh')} required={req.has('coTypeOther')} />
+      )}
     </>
   );
 
@@ -183,7 +189,12 @@ function Page() {
             <SourceTag>{t('kycCompany.listed.filled', { exchange: f.exchange })}</SourceTag>
           </div>
         )}
-        {src === 'corppass' && !L && <div>{another}</div>}
+        {src === 'corppass' && !L && (
+          <>
+            <InfoStrip>{t('kycCompany.src.corppassIntro')}</InfoStrip>
+            <div>{another}</div>
+          </>
+        )}
         {src === 'coi' && !L && (
           <>
             <UploadField
@@ -215,11 +226,34 @@ function Page() {
           : <Section title={t('kycCompany.company.section')} extra={srcTag}>{coFields}</Section>}
 
         <Section title={t('kycCompany.company.address')} extra={srcTag}>
-          <TextField form={form} name="regAddrCity" label={t('kycCompany.company.city')} placeholder={t('kycCompany.company.cityPh')} required={req.has('regAddrCity')} />
+          <FieldRow>
+            <TextField form={form} name="regAddrState" label={t('kycCompany.company.state')} placeholder={t('kycCompany.company.statePh')} />
+            <TextField form={form} name="regAddrCity" label={t('kycCompany.company.city')} placeholder={t('kycCompany.company.cityPh')} required={req.has('regAddrCity')} readOnly={locked('regAddrCity')} />
+          </FieldRow>
+          <TextField form={form} name="regAddrPost" label={t('kycCompany.company.post')} placeholder={t('kycCompany.company.postPh')} readOnly={locked('regAddrPost')} />
           {([1, 2, 3] as const).map(i => (
-            <TextField key={i} form={form} name={`regAddr${i}`} label={t(`kycCompany.company.addrLine${i}`)} required={req.has(`regAddr${i}`)} />
+            <TextField key={i} form={form} name={`regAddr${i}`} label={t(`kycCompany.company.addrLine${i}`)} required={req.has(`regAddr${i}`)} readOnly={locked(`regAddr${i}`)} />
           ))}
         </Section>
+
+        {/* 营业地址:默认与注册地址相同(状态里只在关掉时存 false);不同才展开填写 */}
+        <Section title={t('kycCompany.company.bizAddress')}>
+          <SwitchField form={form} name="bizSame" title={t('kycCompany.company.bizSame')} invert />
+          {f.bizSame === false && (
+            <>
+              <FieldRow>
+                <TextField form={form} name="bizState" label={t('kycCompany.company.state')} placeholder={t('kycCompany.company.statePh')} />
+                <TextField form={form} name="bizCity" label={t('kycCompany.company.city')} placeholder={t('kycCompany.company.cityPh')} />
+              </FieldRow>
+              <TextField form={form} name="bizPost" label={t('kycCompany.company.post')} placeholder={t('kycCompany.company.postPh')} />
+              {([1, 2, 3] as const).map(i => (
+                <TextField key={i} form={form} name={`bizAddr${i}`} label={t(`kycCompany.company.addrLine${i}`)} placeholder={t(`kycCompany.company.bizAddrPh${i}`)} required={req.has(`bizAddr${i}`)} />
+              ))}
+            </>
+          )}
+        </Section>
+
+        {!L && <OwnershipDecl onChanged={resync} />}
 
         {!L && ssic && (
           <Section title={t('kycCompany.company.activity')} extra={srcTag}>
@@ -227,16 +261,6 @@ function Page() {
               <ReadOnlyValue value={ssic} />
             </FormField>
           </Section>
-        )}
-
-        {!L && (
-          <TextField
-            form={form}
-            name="website"
-            label={t('kycCompany.company.website')}
-            placeholder={t('kycCompany.company.websitePh')}
-            hint={ssic ? undefined : t('kycCompany.company.websiteHint')}
-          />
         )}
       </form>
     </FlowPage>

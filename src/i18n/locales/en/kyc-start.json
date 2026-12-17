@@ -34,6 +34,75 @@
       "title": "Which services do you want to use?",
       "hkBanner": "Adding any service beyond the basic one also means every UBO and signatory must provide proof of address.",
       "included": "Included"
+    },
+    "prep": {
+      "title": "Documents to prepare",
+      "start": "Start",
+      "corppass": "Verify with Corppass and the company details, plus the Certificate of Incorporation, ownership and board records, come straight from ACRA — no company documents to upload for these. To use Myinfo Business, ensure you have a Corppass account and are assigned to ‘Account digital service by MetaComp’ for the entity you are applying for.",
+      "must": "What you’ll need",
+      "maybe": "Only if it applies to you",
+      "anyOf": "Any one of: {{list}}",
+      "sep": ", ",
+      "stop": ". ",
+      "semi": "; ",
+      "including": "Including: {{list}}",
+      "includingMore": "Including: {{list}}; and {{more}} more",
+      "slot": {
+        "coi": {
+          "name": "Certificate of Incorporation",
+          "sub": "Date, place, type, registration no., legal name, address"
+        },
+        "own": {
+          "name": "Proof of ownership",
+          "sub": "Showing the shareholders and their shareholdings, used to identify UBOs"
+        },
+        "dir": {
+          "name": "Proof of directors",
+          "sub": "Showing every current director"
+        },
+        "nature": {
+          "name": "Proof of business nature",
+          "sub": "Showing what the company does"
+        }
+      },
+      "selfId": {
+        "name": "Your ID (authorised signatory)",
+        "descSg": "Singpass, or a government-issued ID or passport · at least 6 months validity",
+        "desc": "A government-issued ID or a passport · at least 6 months validity"
+      },
+      "uboId": {
+        "name": "ID for each UBO",
+        "desc": "Anyone owning 25% or more · a government-issued ID or passport"
+      },
+      "dirId": {
+        "name": "ID for at least one director",
+        "desc": "A government-issued ID or passport"
+      },
+      "poa": {
+        "name": "Proof of address",
+        "desc": "For each UBO and authorised signatory · dated within 3 months",
+        "descListed": "For you as the authorised signatory · dated within 3 months"
+      },
+      "auth": {
+        "name": "Authorisation letter",
+        "desc": "Confirms you can act for the company"
+      },
+      "inv": {
+        "name": "Accredited investor proof",
+        "desc": "The most recent audited financial statements, or a company-certified balance sheet (dated within the last 12 months)"
+      },
+      "irs": {
+        "desc": "Download it from <a>irs.gov ↗</a>, sign and date it, then send it back"
+      },
+      "cond": {
+        "notOnCoi": "Only if your Certificate of Incorporation doesn’t list them",
+        "notDirector": "Only needed if you are not a director",
+        "notDirectorOrUbo": "Only needed if you are not a director or UBO",
+        "inv": "Only if you apply for accreditation (optional — without it, fewer wealth products are available)",
+        "usPerson": "Only if the company is a US tax resident",
+        "notUsPerson": "Only if the company is not a US tax resident",
+        "questionnaire": "Only if your questionnaire answers call for it"
+      }
     }
   }
 }

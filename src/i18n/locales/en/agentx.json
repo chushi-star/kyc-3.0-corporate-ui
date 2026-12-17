@@ -27,6 +27,8 @@
       "unmute": "Unmute",
       "muted": "Muted",
       "type": "Type instead",
+      "typeShort": "Type",
+      "endShort": "End",
       "minimize": "Keep talking while you look at the form",
       "expand": "Open the call",
       "cantHear": "This browser can't listen here, so AgentX only speaks. Tap the keyboard to type instead.",
@@ -45,6 +47,13 @@
       "limit": "Up to {{count}} files",
       "received_one": "Got it — {{names}}. In this demo I can't file it for you yet; upload it in the matching box on the page.",
       "received_other": "Got {{count}} files — {{names}}. In this demo I can't file them for you yet; upload them in the matching boxes on the page."
+    },
+    "consent": {
+      "title": "Use AgentX?",
+      "body": "AgentX is an AI assistant. To answer your questions and help fill in this form, it processes what you type, say or upload, together with the details on this page. You can switch it off at any time.",
+      "agree": "Agree and continue",
+      "decline": "Not now — I'll fill in the form myself",
+      "off": "AgentX is off — you can keep filling in the form"
     }
   }
 }

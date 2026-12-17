@@ -6,7 +6,8 @@
 import type { IndustryL2, InvBasis, Role } from './data';
 import type { Fields, KycState, Person } from './types';
 import { AI_COR, AI_NONE, IND_CK, IND_TREE, INDUSTRIES, RAQ, RAQ_PASS, RESTRICT, SERVICES } from './data';
-import { QN, qReq } from './questionnaire';
+import { QN, qk, qReq, qSecs } from './questionnaire';
+import { freshState } from './types';
 
 /* ---------------- 通用 ---------------- */
 
@@ -29,15 +30,15 @@ export const ageOf = (d: Date) => (Date.now() - d.getTime()) / (1000 * 60 * 60 *
 
 /** 企业的「所在地」= 注册国 */
 export const home = (s: KycState): string => s.f.coi ?? '';
-// 行业只收两级:industry 存 L1(V10)、industryL2 存 L2(V10.01);IND_TREE 里的 L3 只作参考,不向用户收集
+// 行业只收两级:industry 存 L1(V10)、industryL2 存 L2(V10.01);IND_TREE 不再带 L3
 export const industry = (s: KycState) => INDUSTRIES.find(i => i.v === String(s.f.industry ?? '').slice(0, 3));
 export const indL2 = (s: KycState): IndustryL2 | undefined => (IND_TREE[s.f.industry] ?? []).find(x => x[0] === s.f.industryL2);
-/** V20 或 L2 .99(Other):需 Please specify */
+/** V99(Other industry)或 L2 .99(Other):需 Please specify */
 export function indOther(s: KycState): boolean {
   const it = industry(s);
   const l2 = indL2(s);
 
-  return !!(it?.other || (l2 && !l2[2].length));
+  return !!(it?.other || (l2 && l2[0].endsWith('.99')));
 }
 /** A3.2:命中 L1 或 L2 时清单多一项行业问卷;not = 该 L1 下不触发问卷的 L2 */
 export const indCk = (s: KycState) => IND_CK.find(c => (c.m === s.f.industry || c.m === s.f.industryL2) && c.not !== s.f.industryL2);
@@ -522,7 +523,8 @@ export function required(s: KycState, id: string): string[] {
     case 'declare':
       return agreements(s).map(a => a.id);
     case 'company':
-      return ['regNo', 'coName', 'incCountry', 'incDate', 'coType', 'regAddr1'];
+      // 英文名、公司类型(Other 要说明)、注册地址第 1 行;营业地址与注册地址不同时再要营业地址第 1 行
+      return ['regNo', 'coName', 'coNameEn', 'incDate', 'coType', ...(f.coType === 'Other' ? ['coTypeOther'] : []), 'regAddr1', ...(f.bizSame === false ? ['bizAddr1'] : [])];
     case 'docs':
       // 选了「网站」的那一格缺的是网址(slotOk 认 website),报错要挂在网址框上
       return slots(s).filter(d => !slotOk(s, d)).map(d => slotType(s, d) === 'Website with business nature' ? 'website' : `doc_${d.id}`);
@@ -559,13 +561,15 @@ export function flow(s: KycState): FlowStep[] {
   return [
     { id: 'basics', r: 'basics', pre: true, m: 1 },
     { id: 'services', r: 'services', pre: true, m: 1 },
+    // 材料须知:选完服务先看一眼要备哪些材料;本屏不收任何东西。提交之后不再出现
+    ...(s.status ? [] : [{ id: 'prep', r: 'prep', pre: true, m: 0 }]),
     ...tasks(s).map(t => ({ id: t.id, r: `task/${t.id}`, m: t.m, task: t })),
     { id: 'review', r: 'review', last: true, m: 1 },
   ];
 }
 /** 子页(本人核验 / 风险认知评估 / Corppass 取数)归到它所属的那一格,进度不跳 */
 export function stepId(route: string): string {
-  if (['basics', 'services', 'review'].includes(route))
+  if (['basics', 'services', 'prep', 'review'].includes(route))
     return route;
   if (route.startsWith('task/identity'))
     return 'people';
@@ -612,6 +616,83 @@ export function prevStep(s: KycState, route: string): string {
 /* ---------------- 要准备的材料(企业只剩美国税表一类) ---------------- */
 
 export interface NeedItem { form: string; cond?: 'notUsPerson' | 'usPerson' }
+
+/* ---------------- 材料须知(demo 的 corpNeed / qnNeed / matFixed) ---------------- */
+
+/**
+ * 材料须知里的一行。`cond` 有值 = 「视情况才需要」那一组。
+ * - slot:公司文件的一格(`opts` = 任选其一的文件;注册证书已列明股东 / 董事时这一格才要 → cond)
+ * - selfId / uboId / dirId / poa / auth / inv:固定的几项,文案在页面词条里
+ * - irs:美国税表(只在注册地或主要营业地在美国时列,W-9 / W-8BEN-E 视纳税身份二选一)
+ * - qdoc:行业问卷固定要的一组材料;qup:问卷里某一题的佐证(追问带出来的 → cond)
+ */
+export type MatItem
+  = | { k: 'slot'; id: string; opts?: string[]; cond?: boolean }
+    | { k: 'selfId' | 'uboId' | 'dirId' | 'poa' | 'auth' | 'inv'; cond?: boolean }
+    | { k: 'irs'; form: string; cond?: 'usPerson' | 'notUsPerson' }
+    | { k: 'qdoc'; t: string; items: string[]; cond?: boolean }
+    | { k: 'qup'; q: string; sub: string; cond?: boolean };
+
+const COI_DOC = 'Certificate of Incorporation';
+/** 这张清单只看「公司概况 + 所选服务」,不随后面交了什么而缩短(demo 的 matFixed):在一份只带这些字段的状态上算 */
+const MAT_BASE = ['coi', 'ppb', 'industry', 'industryL2', 'industryOther', 'listed', 'exchange', 'ticker', 'listcoParent', 'noUbo', 'email'];
+
+export function materials(s: KycState): MatItem[] {
+  const b = freshState();
+  MAT_BASE.forEach((k) => {
+    if (s.f[k] !== undefined)
+      b.f[k] = s.f[k];
+  });
+  b.services = s.services;
+  b.partner = s.partner;
+  b.done = { basics: true, services: true };
+
+  const listed = isListed(b);
+  const r: MatItem[] = [];
+  if (!listed) {
+    slots(b).forEach((d) => {
+      if (slotOk(b, d))
+        return;
+      // 注册证书列明了股东 / 董事(如新加坡 BizFile):这一格视情况才要;可选文件里不再重复写注册证书
+      const viaCoi = !!d.opts?.includes(COI_DOC);
+      r.push({ k: 'slot', id: d.id, opts: viaCoi ? d.opts?.filter(x => x !== COI_DOC) : d.opts, cond: viaCoi });
+    });
+  }
+  r.push({ k: 'selfId' });
+  if (!listed)
+    r.push({ k: 'uboId' }, { k: 'dirId' });
+  if (!hkOnly(b))
+    r.push({ k: 'poa' });
+  r.push({ k: 'auth', cond: true });
+  if (needInv(b))
+    r.push({ k: 'inv', cond: true });
+  // 纳税身份还没答:注册地 / 主要营业地在美国才列,W-9 / W-8BEN-E 二选一
+  if (usIndicia(b))
+    r.push({ k: 'irs', form: 'w9', cond: 'usPerson' }, { k: 'irs', form: 'w8e', cond: 'notUsPerson' });
+
+  // 行业问卷带出来的材料:固定要的直接列;要看问卷怎么答的标条件
+  const n = indCk(b)?.q;
+  const Q = n ? QN[n] : undefined;
+  if (n && Q) {
+    (Q.docs ?? []).forEach((d) => {
+      if (empty(b.f[qk(n, d.id)]))
+        r.push({ k: 'qdoc', t: d.t, items: d.items ?? [] });
+    });
+    const seen = new Set<string>();
+    const walk = (q: (typeof Q.sec)[number]['qs'][number], cond: boolean) => {
+      if (q.t === 'up' && q.q && !seen.has(q.q)) {
+        seen.add(q.q);
+        r.push({ k: 'qup', q: q.q, sub: q.sub ?? '', cond });
+      }
+      (q.x ?? []).forEach(x => walk(x, true));
+    };
+    qSecs(b, n).forEach(([sec]) => sec.qs.forEach(q => walk(q, false)));
+  }
+
+  return r;
+}
+/** 新加坡非上市公司、还没走 Corppass:提示 Corppass 可以一次带回公司信息和三类公司文件 */
+export const prepCorppass = (s: KycState) => s.f.coi === 'SG' && !isListed(s) && s.f.coSrc !== 'corppass';
 
 /* ---------------- 提交后:审核状态与补充资料(PRD 11.1) ---------------- */
 
@@ -689,11 +770,11 @@ export const coRegNo = (s: KycState) => s.f.regNo || (s.f.coi === 'SG' ? '202312
 
 export function company(s: KycState): Fields {
   if (s.f.coi === 'HK')
-    return { coName: 'Harbourline Trading Limited', coType: 'Private company limited by shares', incDate: '2019-02-14', coStatus: 'Live', ...A3('regAddr', '18/F, 1 Harbour Road', 'Wan Chai'), regAddrCity: 'Hong Kong', incCountry: 'HK' };
+    return { coName: 'Harbourline Trading Limited', coNameEn: 'Harbourline Trading Limited', coType: 'Limited Company', incDate: '2019-02-14', coStatus: 'Live', ...A3('regAddr', '18/F, 1 Harbour Road', 'Wan Chai'), regAddrCity: 'Hong Kong', incCountry: 'HK' };
   if (s.f.coi === 'SG')
-    return { coName: 'Northstar Capital Pte. Ltd.', coType: 'Private company limited by shares', incDate: '2023-07-03', coStatus: 'Live', ...A3('regAddr', '1 Raffles Place', '#20-01', '048616'), regAddrCity: 'Singapore', incCountry: 'SG' };
+    return { coName: 'Northstar Capital Pte. Ltd.', coNameEn: 'Northstar Capital Pte. Ltd.', coType: 'Limited Company', incDate: '2023-07-03', coStatus: 'Live', ...A3('regAddr', '1 Raffles Place', '#20-01', '048616'), regAddrCity: 'Singapore', incCountry: 'SG' };
 
-  return { coName: 'Example Holdings Ltd', coType: 'Limited company', incDate: '2020-01-01', coStatus: 'Active', ...A3('regAddr', '100 Main Street'), regAddrCity: '', incCountry: s.f.coi };
+  return { coName: 'Example Holdings Ltd', coNameEn: 'Example Holdings Ltd', coType: 'Limited Company', incDate: '2020-01-01', coStatus: 'Active', ...A3('regAddr', '100 Main Street'), regAddrCity: '', incCountry: s.f.coi };
 }
 
 export function listedData(s: KycState): Fields {
@@ -702,7 +783,7 @@ export function listedData(s: KycState): Fields {
   return {
     coName: hk ? 'Harbourline Holdings Limited' : 'Northstar Group Ltd',
     regNo: hk ? '0123456' : '199901234K',
-    coType: 'Public company limited by shares',
+    coType: 'Limited Company',
     incDate: '1999-05-20',
     coStatus: 'Listed · Active',
     ...(hk ? A3('regAddr', '38/F, Two IFC', '8 Finance Street, Central') : A3('regAddr', '8 Marina Boulevard', 'Marina Bay Financial Centre', '018981')),

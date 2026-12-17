@@ -31,11 +31,11 @@ export function setCoSrc(d: KycState, v: CoSrc | '') {
  */
 export function coFillKeys(listed: boolean) {
   return [
-    ...(listed ? ['coName', 'regNo'] : ['regNo', 'coName']),
-    'coType',
+    ...(listed ? ['coName', 'coNameEn', 'regNo'] : ['regNo', 'coName', 'coNameEn']),
     'incDate',
-    'incCountry',
+    'coType',
     'regAddrCity',
+    'regAddrPost',
     'regAddr1',
     'regAddr2',
     'regAddr3',

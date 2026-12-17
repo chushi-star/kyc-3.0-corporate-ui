@@ -18,6 +18,7 @@ import { Route as ShellRejectRouteImport } from './routes/_shell/reject'
 import { Route as ShellReviewRouteImport } from './routes/_shell/review'
 import { Route as ShellRfiRouteImport } from './routes/_shell/rfi'
 import { Route as ShellServicesRouteImport } from './routes/_shell/services'
+import { Route as ShellPrepRouteImport } from './routes/_shell/prep'
 import { Route as ShellStatusRouteImport } from './routes/_shell/status'
 import { Route as ShellSubmittedRouteImport } from './routes/_shell/submitted'
 import { Route as ShellTaskBusinessRouteImport } from './routes/_shell/task/business'
@@ -81,6 +82,11 @@ const ShellRfiRoute = ShellRfiRouteImport.update({
 const ShellServicesRoute = ShellServicesRouteImport.update({
   id: '/services',
   path: '/services',
+  getParentRoute: () => ShellRoute,
+} as any)
+const ShellPrepRoute = ShellPrepRouteImport.update({
+  id: '/prep',
+  path: '/prep',
   getParentRoute: () => ShellRoute,
 } as any)
 const ShellStatusRoute = ShellStatusRouteImport.update({
@@ -198,6 +204,7 @@ export interface FileRoutesByFullPath {
   '/review': typeof ShellReviewRoute
   '/rfi': typeof ShellRfiRoute
   '/services': typeof ShellServicesRoute
+  '/prep': typeof ShellPrepRoute
   '/status': typeof ShellStatusRoute
   '/submitted': typeof ShellSubmittedRoute
   '/task/business': typeof ShellTaskBusinessRoute
@@ -227,6 +234,7 @@ export interface FileRoutesByTo {
   '/review': typeof ShellReviewRoute
   '/rfi': typeof ShellRfiRoute
   '/services': typeof ShellServicesRoute
+  '/prep': typeof ShellPrepRoute
   '/status': typeof ShellStatusRoute
   '/submitted': typeof ShellSubmittedRoute
   '/': typeof ShellIndexRoute
@@ -259,6 +267,7 @@ export interface FileRoutesById {
   '/_shell/review': typeof ShellReviewRoute
   '/_shell/rfi': typeof ShellRfiRoute
   '/_shell/services': typeof ShellServicesRoute
+  '/_shell/prep': typeof ShellPrepRoute
   '/_shell/status': typeof ShellStatusRoute
   '/_shell/submitted': typeof ShellSubmittedRoute
   '/_shell/': typeof ShellIndexRoute
@@ -292,6 +301,7 @@ export interface FileRouteTypes {
     | '/review'
     | '/rfi'
     | '/services'
+    | '/prep'
     | '/status'
     | '/submitted'
     | '/task/business'
@@ -321,6 +331,7 @@ export interface FileRouteTypes {
     | '/review'
     | '/rfi'
     | '/services'
+    | '/prep'
     | '/status'
     | '/submitted'
     | '/'
@@ -352,6 +363,7 @@ export interface FileRouteTypes {
     | '/_shell/review'
     | '/_shell/rfi'
     | '/_shell/services'
+    | '/_shell/prep'
     | '/_shell/status'
     | '/_shell/submitted'
     | '/_shell/'
@@ -442,6 +454,13 @@ declare module '@tanstack/react-router' {
       path: '/services'
       fullPath: '/services'
       preLoaderRoute: typeof ShellServicesRouteImport
+      parentRoute: typeof ShellRoute
+    }
+    '/_shell/prep': {
+      id: '/_shell/prep'
+      path: '/prep'
+      fullPath: '/prep'
+      preLoaderRoute: typeof ShellPrepRouteImport
       parentRoute: typeof ShellRoute
     }
     '/_shell/status': {
@@ -595,6 +614,7 @@ interface ShellRouteChildren {
   ShellReviewRoute: typeof ShellReviewRoute
   ShellRfiRoute: typeof ShellRfiRoute
   ShellServicesRoute: typeof ShellServicesRoute
+  ShellPrepRoute: typeof ShellPrepRoute
   ShellStatusRoute: typeof ShellStatusRoute
   ShellSubmittedRoute: typeof ShellSubmittedRoute
   ShellIndexRoute: typeof ShellIndexRoute
@@ -626,6 +646,7 @@ const ShellRouteChildren: ShellRouteChildren = {
   ShellReviewRoute: ShellReviewRoute,
   ShellRfiRoute: ShellRfiRoute,
   ShellServicesRoute: ShellServicesRoute,
+  ShellPrepRoute: ShellPrepRoute,
   ShellStatusRoute: ShellStatusRoute,
   ShellSubmittedRoute: ShellSubmittedRoute,
   ShellIndexRoute: ShellIndexRoute,

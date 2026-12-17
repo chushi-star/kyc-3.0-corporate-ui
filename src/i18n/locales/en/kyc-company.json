@@ -8,25 +8,27 @@
       "another": "Use another method",
       "manualIntro": "Enter the details as shown on your company registry records.",
       "chooseFirst": "Choose how to provide company details",
-      "fromCorppass": "From Corppass",
+      "fromCorppass": "From Myinfo Business",
       "fromCoi": "From Certificate of Incorporation",
-      "coiRead": "Company details read from certificate"
+      "coiRead": "Company details read from certificate",
+      "corppassNote": "To use Myinfo Business, ensure you have a Corppass account and are assigned to ‘Account digital service by MetaComp’ for the entity you are applying for.",
+      "corppassIntro": "Details from Myinfo Business are shown in grey and can’t be changed here. Fill in the rest."
     },
     "listed": {
       "reading": "Reading {{exchange}}: {{ticker}} filings…",
       "filled": "Auto-filled from {{exchange}} filings · Annual Report 2025"
     },
     "company": {
-      "section": "Company",
+      "section": "Company details",
       "regNoUen": "Registration number (UEN)",
       "regNo": "Registration number",
       "regNoPh": "e.g. 202312345K",
       "coName": "Full legal name",
       "coType": "Company type",
       "coTypePh": "e.g. Private company limited by shares",
-      "incDate": "Date of incorporation",
+      "incDate": "Date of registration",
       "incCountry": "Place of incorporation",
-      "address": "Registered business address",
+      "address": "Registered address",
       "city": "City",
       "cityPh": "City / town",
       "addrLine1": "Address Line 1",
@@ -36,7 +38,20 @@
       "activityHint": "This covers the business nature document, so you don't need to upload one.",
       "website": "Website",
       "websitePh": "https://",
-      "websiteHint": "Also counts as proof of business nature"
+      "websiteHint": "Also counts as proof of business nature",
+      "coNameEn": "Company name in English",
+      "coNameEnPh": "As shown on your documents, in English",
+      "coTypeOther": "Please specify",
+      "coTypeOtherPh": "Type of entity",
+      "state": "State / Province",
+      "statePh": "State, province or region",
+      "post": "Post code",
+      "postPh": "Post code",
+      "bizAddress": "Business address",
+      "bizSame": "Same as registered address",
+      "bizAddrPh1": "Building and street",
+      "bizAddrPh2": "Unit or floor",
+      "bizAddrPh3": "District or area"
     },
     "express": {
       "title": "Connecting to Corppass",
@@ -58,6 +73,12 @@
       "uploadAbove": "Upload it once above. It covers this too.",
       "activityVia": "{{nature}} · Verified via Corppass",
       "listTitle": "Documents"
+    },
+    "ownership": {
+      "title": "Company ownership",
+      "listcoParent": "The company is 50% or more owned by a listed company",
+      "noUbo": "There is no UBO — declare the ultimate effective controller (UEC) instead",
+      "hint": "This decides whether we need to identify UBOs, and which company documents you'll upload next."
     }
   }
 }

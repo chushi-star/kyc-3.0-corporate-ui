@@ -15,7 +15,8 @@
         "cryptoMining": "加密资产挖矿",
         "cryptoInvestment": "加密资产投资",
         "uboCapital": "最终受益人增资"
-      }
+      },
+      "stepOf": "第 {{n}} 步，共 {{total}} 步"
     },
     "tax": {
       "noTaxRes": "公司没有税务居住地",

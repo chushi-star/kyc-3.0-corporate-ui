@@ -24,7 +24,8 @@
       "uploadHint": "PDF、JPG 或 PNG · 不超过 10 MB",
       "secureLink": "安全申请链接",
       "secureLinkRef": "安全申请链接 · {{ref}}",
-      "selectDate": "选择日期"
+      "selectDate": "选择日期",
+      "resize": "拖动调整宽度，双击恢复默认"
     },
     "step": {
       "basics": {
@@ -34,6 +35,10 @@
       "services": {
         "title": "产品与服务",
         "desc": "您希望这个账户做什么"
+      },
+      "prep": {
+        "title": "材料须知",
+        "desc": "开始前要备好的材料"
       },
       "company": {
         "title": "公司信息",
@@ -84,19 +89,20 @@
       }
     },
     "checklist": {
-      "open": "您的清单",
-      "title": "您的清单",
+      "open": "账户认证",
+      "title": "账户认证",
       "done": "已完成 {{done}} / {{total}}",
       "ready": "可以提交了",
       "left": "大约还需 {{count}} 分钟",
       "mix": "{{standard}} 项标准步骤",
       "mixAddon": "{{standard}} 项标准步骤 + {{addon}} 项来自所选服务",
-      "before": "开始之前",
-      "list": "您的清单",
+      "before": "账户设置",
+      "list": "认证步骤",
       "finish": "收尾",
       "here": "当前这一步",
       "prefilled": "已预填 —— 核对一下就行",
-      "addon": "来自所选服务"
+      "addon": "来自所选服务",
+      "doneTag": "已完成"
     },
     "slot": {
       "coi": {

@@ -28,6 +28,9 @@ export const useKycStore = create<KycStore>()(
     }),
     {
       name: 'kyc-demo',
+      // 12-10 行业代码重排(V20 由 Other 改为控股公司、新增 V99、L2 重编):旧版本存下的状态不再沿用,直接从头开始
+      version: 2,
+      migrate: () => ({}),
       // 旧版本存下来的结构缺字段时,用新的初始值补齐
       merge: (persisted, current) => {
         const p = persisted as Partial<KycStore> | undefined;

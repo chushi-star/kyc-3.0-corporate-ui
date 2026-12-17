@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { applyReset, seedCompany } from './mutations';
 import { qk } from './questionnaire';
-import { agrDone, agreements, flowIdx, needs, nextStep, required, resetLoss, slots, stepId, tasks } from './rules';
+import { OFAC_UBO, PROHIBITED } from './data';
+import { agrDone, agreements, flowIdx, indCk, indOther, materials, needs, nextStep, required, resetLoss, slots, stepId, tasks } from './rules';
 import { freshState } from './types';
 
 describe('清单构成', () => {
@@ -15,6 +16,60 @@ describe('清单构成', () => {
     const ts = tasks(s);
     expect(ts.map(t => t.id)).toEqual(expect.arrayContaining(['service', 'indck']));
     expect(ts.find(t => t.id === 'indck')?.late).toBe(1);
+  });
+});
+
+describe('行业(分册第 11 版)与禁止国家(A1.5 新版)', () => {
+  const at = (industry: string, industryL2 = '') => {
+    const s = seedCompany();
+    Object.assign(s.f, { industry, industryL2 });
+
+    return s;
+  };
+
+  it('问卷触发:V02 全部、V06 除 .99、V10 全部;V20 控股公司不触发', () => {
+    expect(indCk(at('V02', 'V02.05'))?.q).toBe('b2b');
+    expect(indCk(at('V06', 'V06.07'))?.q).toBe('fi');
+    expect(indCk(at('V06', 'V06.99'))).toBeUndefined();
+    expect(indCk(at('V10', 'V10.03'))?.q).toBe('w3');
+    expect(indCk(at('V20', 'V20.01'))).toBeUndefined();
+  });
+
+  it('Please specify:V99 与各 L1 下的 .99', () => {
+    expect(indOther(at('V99'))).toBe(true);
+    expect(indOther(at('V20', 'V20.99'))).toBe(true);
+    expect(indOther(at('V20', 'V20.01'))).toBe(false);
+    expect(required(at('V99'), 'basics')).toContain('industryOther');
+    expect(required(at('V99'), 'basics')).not.toContain('industryL2');
+  });
+
+  it('禁止国家 13 个码,UBO / UEC 国籍用同一张名单', () => {
+    expect(PROHIBITED).toHaveLength(13);
+    expect(PROHIBITED).not.toContain('IQ');
+    expect(OFAC_UBO).toEqual(PROHIBITED);
+  });
+});
+
+describe('材料须知', () => {
+  it('新加坡非上市:注册证书、业务性质必备;股权 / 董事证明、授权书视情况', () => {
+    const m = materials(seedCompany());
+    const must = m.filter(x => !x.cond).map(x => x.k === 'slot' ? x.id : x.k);
+    const maybe = m.filter(x => x.cond).map(x => x.k === 'slot' ? x.id : x.k);
+    expect(must).toEqual(['coi', 'nature', 'selfId', 'uboId', 'dirId', 'poa']);
+    expect(maybe).toEqual(['own', 'dir', 'auth']);
+  });
+
+  it('清单不随后面交了什么而缩短;上市公司不列公司文件和 UBO / 董事证件', () => {
+    const s = seedCompany();
+    s.f.doc_coi = 'coi.pdf';
+    expect(materials(s).some(x => x.k === 'slot' && x.id === 'coi')).toBe(true);
+    const l = materials(seedCompany({ listed: 'HKEX', c: 'HK' }));
+    expect(l.some(x => x.k === 'slot' || x.k === 'uboId' || x.k === 'dirId')).toBe(false);
+  });
+
+  it('美国税表只在注册地或主要营业地在美国时列', () => {
+    expect(materials(seedCompany()).some(x => x.k === 'irs')).toBe(false);
+    expect(materials(seedCompany({ c: 'US' })).filter(x => x.k === 'irs')).toHaveLength(2);
   });
 });
 
@@ -55,6 +110,9 @@ describe('顺序流程', () => {
     const s = seedCompany();
     s.done.company = true;
     expect(nextStep(s, 'services')).toBe('task/docs');
+    // 材料须知还没看过:选完服务先到这一屏
+    s.done.prep = false;
+    expect(nextStep(s, 'services')).toBe('prep');
   });
 });
 

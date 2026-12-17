@@ -31,7 +31,7 @@ export function clearSvcReq(d: KycState) {
 /** 改注册国 / 改上市状态:公司取数、公司文件、清单构成全变 —— 已完成的模块一律重新打开 */
 export function resetCompany(d: KycState) {
   const f = d.f;
-  ['coSrc', 'coFromReg', 'coFromCp', 'coOcr', 'coFetched', 'coName', 'coType', 'incDate', 'coStatus', 'regNo', 'regAddr1', 'regAddr2', 'regAddr3', 'regAddrCity', 'regAddrPost', 'incCountry', 'website', 'ssic', 'ssicName', 'uboX'].forEach(k => delete f[k]);
+  ['coSrc', 'coFromReg', 'coFromCp', 'coOcr', 'coFetched', 'coName', 'coNameEn', 'coType', 'coTypeOther', 'regAddrState', 'bizSame', 'bizState', 'bizCity', 'bizPost', 'bizAddr1', 'bizAddr2', 'bizAddr3', 'incDate', 'coStatus', 'regNo', 'regAddr1', 'regAddr2', 'regAddr3', 'regAddrCity', 'regAddrPost', 'incCountry', 'website', 'ssic', 'ssicName', 'uboX'].forEach(k => delete f[k]);
   Object.keys(f).filter(k => k.startsWith('doc_')).forEach((k) => {
     delete f[k];
     delete d.files[k];
@@ -229,7 +229,7 @@ export function seedCompany(o: ScenarioOptions = {}): KycState {
       { id: 'p3', name: 'Ken Ho', email: 'ken@northstar.co', phone: '', roles: ['director'], own: '' },
     );
   }
-  d.done = { basics: true, services: true };
+  d.done = { basics: true, services: true, prep: true };
 
   return d;
 }

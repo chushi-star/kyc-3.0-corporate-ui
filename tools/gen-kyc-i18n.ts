@@ -33,6 +33,7 @@ D.IND_CK.forEach(c => add(c.t));
   add(x.d);
 });
 D.EXCH.forEach(x => add(x[1]));
+D.CO_TYPES.forEach(add);
 D.RAQ.forEach((q) => {
   add(q[1]);
   q[2].forEach(o => add(o[1]));

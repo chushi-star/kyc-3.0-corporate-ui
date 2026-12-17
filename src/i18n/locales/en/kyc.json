@@ -24,7 +24,8 @@
       "uploadHint": "PDF, JPG or PNG · up to 10 MB",
       "secureLink": "Secure application link",
       "secureLinkRef": "Secure application link · {{ref}}",
-      "selectDate": "Select a date"
+      "selectDate": "Select a date",
+      "resize": "Drag to resize, double-click to reset"
     },
     "step": {
       "basics": {
@@ -34,6 +35,10 @@
       "services": {
         "title": "Products & services",
         "desc": "What you want the account to do"
+      },
+      "prep": {
+        "title": "Documents to prepare",
+        "desc": "What to have ready before you start"
       },
       "company": {
         "title": "Company details",
@@ -84,19 +89,20 @@
       }
     },
     "checklist": {
-      "open": "Your checklist",
-      "title": "Your checklist",
+      "open": "Account verification",
+      "title": "Account verification",
       "done": "{{done}} of {{total}} done",
       "ready": "ready to submit",
       "left": "about {{count}} min left",
       "mix": "{{standard}} standard steps",
       "mixAddon": "{{standard}} standard steps + {{addon}} from your services",
-      "before": "Before we start",
-      "list": "Your checklist",
+      "before": "Account setup",
+      "list": "Verification steps",
       "finish": "Finish",
       "here": "You are here",
       "prefilled": "Prefilled — just check it",
-      "addon": "From your services"
+      "addon": "From your services",
+      "doneTag": "Done"
     },
     "slot": {
       "coi": {

@@ -97,6 +97,7 @@ export function DemoController() {
     ['home', t('demo.page.home')],
     ['basics', t('demo.page.basics')],
     ['services', t('demo.page.services')],
+    ['prep', text('prep').title],
     ...tasks(s).map(x => [`task/${x.id}`, text(x.id).title] as [string, string]),
     ['task/identity', t('demo.page.identity')],
     ['task/identity/confirm', t('demo.page.confirm')],

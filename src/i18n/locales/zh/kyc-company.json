@@ -8,25 +8,27 @@
       "another": "换一种方式",
       "manualIntro": "请按公司注册记录上的信息填写。",
       "chooseFirst": "选择提供公司信息的方式",
-      "fromCorppass": "来自 Corppass",
+      "fromCorppass": "来自 Myinfo Business",
       "fromCoi": "来自注册证书",
-      "coiRead": "公司信息已从证书读取"
+      "coiRead": "公司信息已从证书读取",
+      "corppassNote": "使用 Myinfo Business 前，请确认您已有 Corppass 账户，并已在申请的公司名下被分配「Account digital service by MetaComp」。",
+      "corppassIntro": "灰色字段取自 Myinfo Business，这里不能修改；其余请补充完整。"
     },
     "listed": {
       "reading": "正在读取 {{exchange}}: {{ticker}} 的公开披露…",
       "filled": "根据 {{exchange}} 公开备案自动带出 · 2025 年报"
     },
     "company": {
-      "section": "公司",
+      "section": "公司信息",
       "regNoUen": "注册编号（UEN）",
       "regNo": "注册编号",
       "regNoPh": "例如：202312345K",
       "coName": "法定全名",
       "coType": "公司类型",
       "coTypePh": "例如：私人股份有限公司",
-      "incDate": "注册成立日期",
+      "incDate": "注册日期",
       "incCountry": "注册成立地",
-      "address": "注册营业地址",
+      "address": "注册地址",
       "city": "城市",
       "cityPh": "城市 / 城镇",
       "addrLine1": "地址第 1 行",
@@ -36,7 +38,20 @@
       "activityHint": "这一项已覆盖业务性质证明，您不用再上传。",
       "website": "网站",
       "websitePh": "https://",
-      "websiteHint": "同时可作为业务性质的证明"
+      "websiteHint": "同时可作为业务性质的证明",
+      "coNameEn": "公司名称（英文）",
+      "coNameEnPh": "按证件 / 文件上的英文写法填写",
+      "coTypeOther": "请说明",
+      "coTypeOtherPh": "实体类型",
+      "state": "州 / 省",
+      "statePh": "州、省或地区",
+      "post": "邮编",
+      "postPh": "邮编",
+      "bizAddress": "营业地址",
+      "bizSame": "与注册地址相同",
+      "bizAddrPh1": "门牌、街道",
+      "bizAddrPh2": "单元或楼层",
+      "bizAddrPh3": "区域"
     },
     "express": {
       "title": "正在连接 Corppass",
@@ -57,6 +72,12 @@
       "uploadAbove": "在上面传一次即可，这一项也一并覆盖。",
       "activityVia": "{{nature}} · 已通过 Corppass 验证",
       "listTitle": "所需文件"
+    },
+    "ownership": {
+      "title": "公司所有权",
+      "listcoParent": "本公司 50% 及以上股权由一家上市公司持有",
+      "noUbo": "没有最终受益人，申报终极实控人（UEC）",
+      "hint": "这会决定是否需要识别最终受益人，以及下一步要传哪些公司文件。"
     }
   }
 }

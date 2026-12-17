@@ -27,14 +27,16 @@
       "unmute": "取消静音",
       "muted": "已静音",
       "type": "改用打字",
+      "typeShort": "打字",
+      "endShort": "挂断",
       "minimize": "一边说一边看表单",
       "expand": "展开通话",
       "cantHear": "这个浏览器在这里听不到声音，AgentX 只能说。点键盘可以改用打字。",
       "mode": {
         "idle": "",
         "connect": "正在接通",
-        "speak": "正在说",
-        "listen": "正在听",
+        "speak": "正在说话",
+        "listen": "正在聆听",
         "think": "请稍等",
         "online": "通话中"
       }
@@ -45,6 +47,13 @@
       "limit": "最多 {{count}} 个文件",
       "received_one": "收到了 —— {{names}}。演示版里我还不能替您归档，请在页面上对应的上传框里上传。",
       "received_other": "收到 {{count}} 个文件 —— {{names}}。演示版里我还不能替您归档，请在页面上对应的上传框里上传。"
+    },
+    "consent": {
+      "title": "使用 AgentX？",
+      "body": "AgentX 是一个 AI 助手。为了回答您的问题、帮您填写表单，它会处理您输入、说出或上传的内容，以及本页上的信息。您可以随时关闭。",
+      "agree": "同意并继续",
+      "decline": "暂不使用，我自己填写",
+      "off": "AgentX 未开启，您可以继续填写表单"
     }
   }
 }

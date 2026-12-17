@@ -225,8 +225,8 @@ export const QN: Record<string, Questionnaire> = {
     ] },
   ] },
 };
-// Web3 默认勾选的板块：按 Industry L2
-export const W3_SCOPE: Record<string, string[]> = { 'V10.01': ['defi'], 'V10.02': ['rwa'], 'V10.03': ['defi'], 'V10.04': ['mining'], 'V10.05': ['defi'] };
+// Web3 默认勾选的板块：按 Industry L2（第 11 版代码：V10.03 托管不预勾，自营投资 V10.04、挖矿 V10.05、技术 V10.06）
+export const W3_SCOPE: Record<string, string[]> = { 'V10.01': ['defi'], 'V10.02': ['rwa'], 'V10.04': ['defi'], 'V10.05': ['mining'], 'V10.06': ['defi'] };
 
 export const qk = (n: string, path: string) => `q_${n}_${path}`;
 export function qHit(v: unknown, when: When | undefined): boolean {

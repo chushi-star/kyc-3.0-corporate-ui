@@ -39,6 +39,23 @@
         }
       }
     },
+    "prep": {
+      "intro": "This screen only tells you what to have ready — nothing is uploaded here. You’ll hand the documents in at each step, or you can send them to me.",
+      "qa": {
+        "0": {
+          "q": "Why do you need proof of address?",
+          "a": "It confirms where each UBO and authorised signatory lives. A bank statement, utility bill, government letter, or a tenancy agreement with at least 6 months left all work — it needs to be in their name and dated within the last 3 months."
+        },
+        "1": {
+          "q": "Mine is older than 3 months",
+          "a": "Unfortunately that one won’t be accepted. Any of the other accepted documents is fine — just use the most recent one you have."
+        },
+        "2": {
+          "q": "Which route should I use?",
+          "a": "I can tell you exactly what each one needs, and the Corppass route is quicker. Which you use is your call."
+        }
+      }
+    },
     "task_company": {
       "intro": "Company details. If it’s listed I’ll pull the public filings now; otherwise send me the Certificate of Incorporation and I’ll read it in for you to confirm.",
       "qa": {

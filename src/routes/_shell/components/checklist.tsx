@@ -1,17 +1,103 @@
 import type { FlowStep } from '@/lib/kyc';
-import { CheckIcon, ListChecksIcon, SparklesIcon } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import { useLocation } from '@tanstack/react-router';
+import { BriefcaseIcon, BuildingIcon, CheckIcon, ChevronRightIcon, ClipboardListIcon, ClockIcon, CreditCardIcon, FileIcon, FileTextIcon, FolderIcon, GlobeIcon, LandmarkIcon, ListChecksIcon, PackageIcon, PenIcon, SparklesIcon, UsersIcon } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/common';
+import { PaneResizer } from '@/components/layout/pane-resizer';
 import { ADDON, flow, flowIdx, preOk, stepId, stepOk, tasks, tOk } from '@/lib/kyc';
 import { cn } from '@/lib/utils';
-import { useKyc } from '@/store';
+import { useKyc, usePaneWidth } from '@/store';
 import { useStepText } from '../hooks/use-step-text';
 import { useGo } from '../utils';
 
+/** 清单栏每一行的图标;没列出的步骤(签署类)用笔,其余用时钟 */
+const STEP_ICON: Record<string, LucideIcon> = {
+  basics: GlobeIcon,
+  services: CreditCardIcon,
+  prep: FileTextIcon,
+  company: BuildingIcon,
+  docs: FolderIcon,
+  people: UsersIcon,
+  business: BriefcaseIcon,
+  indck: ClipboardListIcon,
+  service: PackageIcon,
+  tax: LandmarkIcon,
+  review: FileIcon,
+  declare: PenIcon,
+  partner: PenIcon,
+};
+
 /**
- * 清单(demo8):不再占一页,收在页头右侧 —— 一个带完成数角标的按钮,点开是完整清单,可跳任意一项。
+ * 左侧清单栏(宽屏):标题「账户认证」,下面两组卡片 ——「账户设置」(公司概况、产品与服务)和「认证步骤」(清单各项),最后单独一张「复核提交」。
+ * 每行:图标 + 名称 +「已完成」标签 + 右箭头;当前这一步高亮。不显示序号、副标题和「已完成 N / M」。
+ * 从流程第一步就出现(不等服务选完);不在流程里的页面(欢迎页、提交后的状态页)不出。窄屏不出,改用页头的清单按钮。
+ * 右缘可拖动调宽(220–440,双击恢复默认)。
+ */
+export function ChecklistRail() {
+  const { t } = useTranslation();
+  const s = useKyc();
+  const go = useGo();
+  const text = useStepText();
+  const width = usePaneWidth('rail');
+  const route = useLocation({ select: l => l.pathname.replace(/^\/|\/$/g, '') || 'home' });
+  if (flowIdx(s, route) < 0)
+    return null;
+
+  const f = flow(s);
+  const cur = stepId(route);
+  const row = (x: FlowStep) => {
+    const ok = stepOk(s, x);
+    const now = cur === x.id;
+    const Icon = STEP_ICON[x.id] ?? ClockIcon;
+    const { title } = text(x.id);
+
+    return (
+      <button
+        key={x.id}
+        type="button"
+        aria-current={now ? 'step' : undefined}
+        className={cn('flex h-12.5 w-full cursor-pointer items-center gap-3 px-3 text-left hover:bg-(--item-hover)', now && 'bg-(--accent-subtle)')}
+        onClick={() => {
+          if (s.status) {
+            toast.info(t('kyc.common.viewOnly'));
+
+            return;
+          }
+          go(x.r);
+        }}
+      >
+        <span className={cn('grid size-7 shrink-0 place-items-center rounded-full text-(--accent-text)', now ? 'bg-(--surface)' : 'bg-(--accent-subtle)')}>
+          <Icon className="size-3.75" />
+        </span>
+        <span className={cn('min-w-0 flex-1 truncate typo-body font-semibold', now ? 'text-(--accent-text)' : 'text-(--text)')} title={title}>{title}</span>
+        {ok && <span className="shrink-0 rounded-full bg-(--success-bg) px-2 py-0.5 typo-caption font-medium text-(--success-text)">{t('kyc.checklist.doneTag')}</span>}
+        <ChevronRightIcon className="size-4 shrink-0 text-(--muted)" />
+      </button>
+    );
+  };
+  const card = (rows: FlowStep[]) => <div className="divide-y divide-(--border) overflow-hidden rounded-xl border border-(--border) bg-(--surface)">{rows.map(row)}</div>;
+  const group = (label: string) => <div className="px-2 pt-5 pb-2 typo-body font-semibold text-(--text)">{label}</div>;
+
+  return (
+    <aside className="relative hidden shrink-0 border-r border-(--border) bg-(--surface) md:block" style={{ width }}>
+      <nav className="flex h-full flex-col overflow-y-auto px-3 py-6" aria-label={t('kyc.checklist.title')}>
+        <span className="px-2 pt-1 typo-h5 font-semibold text-(--text)">{t('kyc.checklist.title')}</span>
+        {group(t('kyc.checklist.before'))}
+        {card(f.filter(x => x.pre))}
+        {group(t('kyc.checklist.list'))}
+        {card(f.filter(x => x.task))}
+        <div className="mt-5">{card(f.filter(x => x.last))}</div>
+      </nav>
+      <PaneResizer pane="rail" />
+    </aside>
+  );
+}
+
+/**
+ * 清单按钮(窄屏):收在页头右侧 —— 一个带完成数角标的按钮,点开是完整清单,可跳任意一项。宽屏有左侧清单栏,不出这个按钮。
  * 清单是服务决定的,所以服务选完之前不出现(否则是个 0/0 的空按钮,分母还会当着用户的面跳)。
  */
 export function ChecklistButton({ route }: { route: string }) {
@@ -76,7 +162,7 @@ export function ChecklistButton({ route }: { route: string }) {
         <button
           type="button"
           aria-label={t('kyc.checklist.open')}
-          className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-(--border) px-3 typo-body font-semibold text-(--text) tabular-nums transition-colors hover:border-(--border-strong) data-[state=open]:border-(--border-strong)"
+          className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-(--border) px-3 typo-body font-semibold text-(--text) tabular-nums transition-colors hover:border-(--border-strong) data-[state=open]:border-(--border-strong) md:hidden"
         >
           <ListChecksIcon className="size-4.5 shrink-0" />
           {all ? <CheckIcon className="size-4 text-(--success-text)" /> : `${dn}/${ts.length}`}

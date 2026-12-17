@@ -15,7 +15,8 @@
         "cryptoMining": "Crypto mining",
         "cryptoInvestment": "Crypto investment",
         "uboCapital": "UBO capital injection"
-      }
+      },
+      "stepOf": "Step {{n}} of {{total}}"
     },
     "tax": {
       "noTaxRes": "The company has no tax residency",

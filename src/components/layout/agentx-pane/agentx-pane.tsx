@@ -7,6 +7,7 @@ import { AgentxMark, AgentxStar } from '@/components/common';
 import { Button, Textarea } from '@/components/ui';
 import { cn } from '@/lib/utils';
 import { useAgentxChat, useAgentxPane } from '@/store';
+import { AgentxConsent } from './consent';
 import { MobilePane } from './mobile-pane';
 import { PANE_ICON_BUTTON } from './pane-icon-button';
 import { SplitPane } from './split-pane';
@@ -24,24 +25,31 @@ const MAX_FILES = 4;
  * 手机收成右下角入口,点开是铺满整屏的浮层;
  * 进场有点阵扫光、底色流光(PaneScan / PaneWash)。内容按 demo9 的逐屏规格:每到一步先说这一步的开场白,
  * 推荐问题换成这一步的。可以发附件、可以打电话(见 voice-call)。不接后端。
+ * 第一次提问 / 发消息 / 发附件 / 通话之前,先过「使用 AgentX?」的同意弹窗(`useAgentxPane.gate`)。
  */
 export function AgentxPane() {
   const sheet = usePaneSheet();
   const script = useCallScript();
   const calling = useCall(s => s.mode !== 'idle');
+  const gate = useAgentxPane(s => s.gate);
 
   // 宽屏:右侧常驻停靠;手机:底部胶囊 + 半屏对话层(demo9 的交互)。里面是同一份对话
-  return sheet
-    ? (
-        <MobilePane header={<PaneHeader sheet />} onCall={() => void startCall(script())} callBar={calling ? <PillCall /> : undefined}>
-          <PaneBody />
-        </MobilePane>
-      )
-    : (
-        <SplitPane header={<PaneHeader sheet={false} />}>
-          <PaneBody />
-        </SplitPane>
-      );
+  return (
+    <>
+      {sheet
+        ? (
+            <MobilePane header={<PaneHeader sheet />} onCall={() => gate(() => void startCall(script()))} callBar={calling ? <PillCall /> : undefined}>
+              <PaneBody />
+            </MobilePane>
+          )
+        : (
+            <SplitPane header={<PaneHeader sheet={false} />}>
+              <PaneBody />
+            </SplitPane>
+          )}
+      <AgentxConsent />
+    </>
+  );
 }
 
 function PaneBody() {
@@ -96,6 +104,7 @@ function PaneHeader({ sheet }: { sheet: boolean }) {
   const mode = useCall(s => s.mode);
   const script = useCallScript();
   const closeSheet = useAgentxPane(s => s.closeSheet);
+  const gate = useAgentxPane(s => s.gate);
 
   return (
     // 顶栏那一行的高度(--header-h 减去它上面的安全区,那段由外层让出)
@@ -106,7 +115,7 @@ function PaneHeader({ sheet }: { sheet: boolean }) {
       </div>
       <div className="flex shrink-0 items-center gap-1">
         {mode === 'idle' && (
-          <button type="button" className={PANE_ICON_BUTTON} aria-label={t('agentx.call.start')} title={t('agentx.call.start')} onClick={() => void startCall(script())}>
+          <button type="button" className={PANE_ICON_BUTTON} aria-label={t('agentx.call.start')} title={t('agentx.call.start')} onClick={() => gate(() => void startCall(script()))}>
             <PhoneIcon className="size-4.5" />
           </button>
         )}
@@ -188,6 +197,7 @@ function ChipsRow() {
   const msgs = useAgentxChat(s => s.msgs);
   const busy = useAgentxChat(s => s.thinking);
   const ask = useAsk();
+  const gate = useAgentxPane(s => s.gate);
   const asked = new Set(msgs.filter(m => m.role === 'user').map(m => m.text));
   const left = spec.qa.filter(x => !asked.has(x.q));
   if (!left.length)
@@ -200,7 +210,7 @@ function ChipsRow() {
           key={x.q}
           type="button"
           disabled={busy}
-          onClick={() => ask(x)}
+          onClick={() => gate(() => ask(x))}
           className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-(--border) bg-(--surface) px-3 py-1.5 typo-caption font-semibold whitespace-nowrap text-(--accent-text) transition-colors enabled:hover:border-(--accent-secondary-border) enabled:hover:bg-(--accent-subtle) focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:outline-hidden disabled:cursor-not-allowed disabled:opacity-60 motion-safe:animate-rise-in"
         >
           <AgentxStar className="size-3.5 shrink-0" />
@@ -238,6 +248,7 @@ function Composer() {
   const { t } = useTranslation();
   const spec = useStepSpec();
   const add = useAgentxChat(s => s.add);
+  const gate = useAgentxPane(s => s.gate);
   const [draft, setDraft] = useState('');
   const [files, setFiles] = useState<File[]>([]);
   const [busy, setBusy] = useState(false);
@@ -249,6 +260,9 @@ function Composer() {
   const send = () => {
     if (!canSend)
       return;
+    gate(doSend);
+  };
+  const doSend = () => {
     const text = draft.trim();
     const names = files.map(f => f.name);
     add({ role: 'user', text, files: names });
@@ -294,7 +308,7 @@ function Composer() {
             aria-label={t('agentx.attach.add')}
             title={files.length >= MAX_FILES ? t('agentx.attach.limit', { count: MAX_FILES }) : t('agentx.attach.add')}
             disabled={files.length >= MAX_FILES}
-            onClick={() => fileRef.current?.click()}
+            onClick={() => gate(() => fileRef.current?.click())}
           >
             <PlusIcon className="size-4.5" />
           </button>
@@ -356,7 +370,7 @@ function PillCall() {
     <>
       <span className={cn('size-2 shrink-0 rounded-full bg-(--accent)', (mode === 'speak' || mode === 'listen') && 'motion-safe:animate-pulse')} />
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="typo-caption font-semibold text-(--text) tabular-nums">{`AgentX · ${clock}`}</span>
+        <span className="typo-caption font-semibold text-(--text) tabular-nums">{`AgentX • ${clock}`}</span>
         <span className="truncate typo-caption text-(--muted)">{heard ? `“${heard}”` : caption || label}</span>
       </span>
       <span {...stop} className="flex shrink-0 items-center gap-1.5">
@@ -369,31 +383,78 @@ function PillCall() {
   );
 }
 
-/** 接通后的底部通话条:不抢屏幕,一边说一边看表单;点它展开 */
+/**
+ * 通话时的 AgentX 形象:吉祥物原图上叠一层耳麦与声波(矢量,见 public/images/agentx-headset.svg)。
+ * `size` 是整块的高度;宽高比 280:180,吉祥物在其中的位置与 UI 稿一致。
+ */
+function CallAvatar({ size }: { size: number }) {
+  return (
+    <span className="relative inline-block shrink-0" style={{ width: Math.round(size * 280 / 180), height: size }} aria-hidden="true">
+      <img src="/images/agentx-mascot.webp" alt="" draggable={false} className="absolute top-[-22.222%] left-[10.714%] h-auto w-[78.571%] max-w-none" />
+      <img src="/images/agentx-headset.svg" alt="" draggable={false} className="pointer-events-none absolute inset-0 size-full" />
+    </span>
+  );
+}
+
+/** 通话里带文字的圆按钮(静音 / 打字 / 挂断);`small` 用在收起的通话面板 */
+function CallAction({ label, tone = 'default', small, onClick, children }: { label: string; tone?: 'default' | 'active' | 'danger'; small?: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button type="button" aria-label={label} onClick={onClick} className={cn('flex cursor-pointer flex-col items-center hover:opacity-90', small ? 'gap-1.5' : 'gap-2')}>
+      <span
+        className={cn(
+          'grid place-items-center rounded-full',
+          small ? 'size-11' : 'size-13.5',
+          tone === 'danger' ? 'bg-(--danger) text-(--text-white)' : tone === 'active' ? 'bg-(--text) text-(--bg)' : 'bg-(--accent-subtle) text-(--accent-text)',
+        )}
+      >
+        {children}
+      </span>
+      <span className="typo-caption font-medium text-(--text)">{label}</span>
+    </button>
+  );
+}
+
+/** 静音 / 打字 / 挂断:收起的面板与展开的通话页共用一排 */
+function CallActions({ small }: { small?: boolean }) {
+  const { t } = useTranslation();
+  const muted = useCall(s => s.muted);
+  const icon = small ? 'size-4.5' : 'size-5.5';
+
+  return (
+    <>
+      <CallAction small={small} tone={muted ? 'active' : 'default'} label={muted ? t('agentx.call.unmute') : t('agentx.call.mute')} onClick={() => setMuted(!muted)}>
+        {muted ? <MicOffIcon className={icon} /> : <MicIcon className={icon} />}
+      </CallAction>
+      <CallAction small={small} label={t('agentx.call.typeShort')} onClick={() => hangUp(dur => t('agentx.call.endedTyping', { dur }))}>
+        <KeyboardIcon className={icon} />
+      </CallAction>
+      <CallAction small={small} tone="danger" label={t('agentx.call.endShort')} onClick={() => hangUp(dur => t('agentx.call.ended', { dur }))}>
+        <PhoneOffIcon className={icon} />
+      </CallAction>
+    </>
+  );
+}
+
+/**
+ * 收起的通话:输入框的位置换成一块通话面板 —— 吉祥物 + 状态 + 当前这句字幕(加粗)+ 静音 / 打字 / 挂断。
+ * 对话记录留在上方,推荐问题不出(见 PaneBody)。点吉祥物或字幕展开回通话页。
+ */
 function CallBar() {
   const { t } = useTranslation();
-  const clock = useCallClock();
   const label = useModeLabel();
   const caption = useCall(s => s.caption);
   const heard = useCall(s => s.heard);
-  const mode = useCall(s => s.mode);
-  const muted = useCall(s => s.muted);
   const set = useCall(s => s.set);
 
   return (
-    <div className="shrink-0 px-4 pt-2 pb-3">
-      <div className="flex items-center gap-2 rounded-[25px] border border-(--accent-secondary-border) bg-(--accent-subtle) py-1.5 pr-1.5 pl-4">
-        <button type="button" className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 text-left" onClick={() => set({ expanded: true })} aria-label={t('agentx.call.expand')}>
-          <span className={cn('size-2 shrink-0 rounded-full bg-(--accent)', (mode === 'speak' || mode === 'listen') && 'motion-safe:animate-pulse')} />
-          <span className="flex min-w-0 flex-col">
-            <span className="typo-caption font-semibold text-(--text) tabular-nums">{`AgentX · ${clock}`}</span>
-            <span className="truncate typo-caption text-(--muted)">{heard ? `“${heard}”` : caption || label}</span>
-          </span>
-        </button>
-        <button type="button" className={PANE_ICON_BUTTON} aria-label={muted ? t('agentx.call.unmute') : t('agentx.call.mute')} onClick={() => setMuted(!muted)}>
-          {muted ? <MicOffIcon className="size-4.5" /> : <MicIcon className="size-4.5" />}
-        </button>
-        <EndButton small />
+    <div className="flex shrink-0 flex-col items-center px-4 pt-6 pb-12 text-center motion-safe:animate-rise-in">
+      <button type="button" className="flex w-full cursor-pointer flex-col items-center gap-4.5 text-center" onClick={() => set({ expanded: true })} aria-label={t('agentx.call.expand')} title={t('agentx.call.expand')}>
+        <CallAvatar size={72} />
+        <span className="typo-caption font-medium text-(--muted)">{label}</span>
+        <span className="min-h-[1.5em] px-4 typo-body font-semibold text-(--text)">{heard ? `“${heard}”` : caption}</span>
+      </button>
+      <div className="mt-7 flex w-full items-start justify-between px-2">
+        <CallActions small />
       </div>
     </div>
   );
@@ -414,64 +475,33 @@ function EndButton({ small }: { small?: boolean }) {
   );
 }
 
-/** 展开的通话视图:声波球 + 状态 + 大字幕;静音 / 改用打字 / 挂断 */
+/** 展开的通话页:盖住整个面板 —— 顶部收起按钮 + 「AgentX • 时长」,中间吉祥物 / 状态 / 大字幕,底部静音 / 打字 / 挂断 */
 function CallView() {
   const { t } = useTranslation();
   const clock = useCallClock();
   const label = useModeLabel();
   const caption = useCall(s => s.caption);
   const heard = useCall(s => s.heard);
-  const mode = useCall(s => s.mode);
-  const muted = useCall(s => s.muted);
   const set = useCall(s => s.set);
-  const live = mode === 'speak' || mode === 'listen';
 
   return (
     <div className="absolute inset-0 z-10 flex flex-col bg-(--surface) motion-safe:animate-rise-in">
-      <div className="flex items-center gap-2 px-3 py-2">
+      <div className="flex items-center gap-2 px-4 py-3">
         <button type="button" className={PANE_ICON_BUTTON} aria-label={t('agentx.call.minimize')} title={t('agentx.call.minimize')} onClick={() => set({ expanded: false })}>
           <ChevronDownIcon className="size-5" />
         </button>
-        <span className="flex-1 text-center typo-body font-semibold text-(--text) tabular-nums">{`AgentX · ${clock}`}</span>
-        <span className="size-9" />
+        <span className="flex-1 pr-9 text-center typo-body font-semibold text-(--text) tabular-nums">{`AgentX • ${clock}`}</span>
       </div>
-      <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-6 px-6 text-center">
-        {/* 声波球:说 / 听时外圈呼吸 */}
-        <div className="relative grid size-32 place-items-center">
-          {live && <span className="absolute inset-0 rounded-full bg-(--accent-subtle) motion-safe:animate-ping" />}
-          <span className={cn('absolute inset-3 rounded-full bg-(--accent-subtle)', live && 'motion-safe:animate-pulse')} />
-          <span className="relative grid size-20 place-items-center rounded-full bg-(--accent) text-(--on-primary)">
-            <AgentxStar className="size-9" />
-          </span>
-        </div>
-        <span className="typo-caption font-semibold text-(--muted) uppercase">{label}</span>
-        <p className="max-w-sm text-pretty typo-body-lg text-(--text)">{caption}</p>
+      <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-6.5 px-10 text-center">
+        <CallAvatar size={112} />
+        <span className="typo-caption font-medium text-(--muted)">{label}</span>
+        <p className="min-h-[3em] max-w-sm text-pretty typo-body-lg font-semibold text-(--text)">{caption}</p>
         {heard && <p className="max-w-sm text-pretty typo-body text-(--muted)">{`“${heard}”`}</p>}
         {!canHear() && <p className="max-w-sm text-pretty typo-caption text-(--subtle)">{t('agentx.call.cantHear')}</p>}
       </div>
-      <div className="flex items-center justify-center gap-6 pt-4 pb-8">
-        <RoundAction label={muted ? t('agentx.call.unmute') : t('agentx.call.mute')} onClick={() => setMuted(!muted)} active={muted}>
-          {muted ? <MicOffIcon className="size-6" /> : <MicIcon className="size-6" />}
-        </RoundAction>
-        <RoundAction label={t('agentx.call.type')} onClick={() => hangUp(dur => t('agentx.call.endedTyping', { dur }))}>
-          <KeyboardIcon className="size-6" />
-        </RoundAction>
-        <EndButton />
+      <div className="flex items-start justify-between px-10 pb-8">
+        <CallActions />
       </div>
     </div>
-  );
-}
-
-function RoundAction({ label, active, onClick, children }: { label: string; active?: boolean; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      onClick={onClick}
-      className={cn('grid size-14 cursor-pointer place-items-center rounded-full transition-colors', active ? 'bg-(--text) text-(--surface)' : 'bg-(--fill) text-(--text) hover:bg-(--fill-hover)')}
-    >
-      {children}
-    </button>
   );
 }

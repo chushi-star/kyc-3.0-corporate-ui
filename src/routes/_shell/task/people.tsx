@@ -1,6 +1,5 @@
-import type { ReactNode } from 'react';
 import type { PersonDraft } from '../components/people-person-dialog';
-import type { KycState, PeopleReq, ResetKind } from '@/lib/kyc';
+import type { KycState, PeopleReq } from '@/lib/kyc';
 import { createFileRoute } from '@tanstack/react-router';
 import { useMount } from 'ahooks';
 import { CheckIcon, PlusIcon } from 'lucide-react';
@@ -8,12 +7,11 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { AppBadge, ContentCard } from '@/components/common';
-import { Button, Checkbox } from '@/components/ui';
-import { applyReset, byLink, ccAs, ccReuse, empty, ensureMe, extractUbo, isListed, me, mockId, needAuthLetter, needContact, nextStep, peopleReq, personStatus, prevStep, required, resetLoss, seedDirectors, titleCase } from '@/lib/kyc';
+import { Button } from '@/components/ui';
+import { byLink, ccAs, ccReuse, empty, ensureMe, extractUbo, isListed, me, mockId, needAuthLetter, needContact, nextStep, peopleReq, personStatus, prevStep, required, seedDirectors, titleCase } from '@/lib/kyc';
 import { useKyc, useKycStore } from '@/store';
 import { FieldRow, SwitchField, TextField } from '../components/fields';
 import { FlowPage, Section } from '../components/flow-page';
-import { LossDialog } from '../components/loss-dialog';
 import { PersonCard } from '../components/people-person-card';
 import { PersonDialog } from '../components/people-person-dialog';
 import { scrollToFirstError, useStepForm } from '../hooks/use-step-form';
@@ -33,6 +31,7 @@ const uboTotal = (s: KycState) => s.people.reduce((a, p) => a + (p.roles.include
 
 /**
  * UBO、董事与授权签署人(A2.2.1 #12/#13/#15、A2.3.1 #16)。
+ * 所有权声明(上市母公司 / 无 UBO)已挪到「公司信息」页(`OwnershipDecl`),这里只读它的结果。
  * 名单在 `s.people`(不在表单值袋里),人员资料走抽屉;表单只管各人名下的上传件与 company contact。
  * 存盘前照 demo 的顺序逐条拦:名单要求 → 本人核验 → 其他人材料 → 验证链接 → 授权书 → 签署人联系方式 → 必填 → 持股合计。
  */
@@ -43,7 +42,6 @@ function People() {
   const go = useGo();
   const listed = isListed(s);
   const [drawer, setDrawer] = useState<{ id: string | null; draft: PersonDraft } | null>(null);
-  const [pending, setPending] = useState<ResetKind | null>(null);
   const [contactErr, setContactErr] = useState<ContactErr>(null);
 
   const reqLabel = (r: PeopleReq) => r.k === 'incomplete' ? t('kycPeople.req.incomplete', { count: r.n }) : t(`kycPeople.req.${r.k}`);
@@ -115,16 +113,6 @@ function People() {
   });
 
   /** 所有权声明一改,已申报的 UBO / UEC 与所有权文件全部作废 —— 有东西会丢先确认(规矩 3) */
-  const toggleDecl = (kind: ResetKind) => {
-    if (resetLoss(s, kind).length) {
-      setPending(kind);
-
-      return;
-    }
-    update(d => applyReset(d, kind));
-    resync();
-  };
-
   /** 本人证件传完就读,把姓名 / 生日 / 国籍填进去 —— 收了证件却还让客户手敲一遍,没有道理 */
   const onMeIdUploaded = () => {
     update((d) => {
@@ -165,15 +153,6 @@ function People() {
         // 来源标签挂在小节标题旁(框外),框里只放内容
         <Section title={t('kycPeople.substantialShareholders')} extra={<AppBadge tone="success" size="sm" icon={<CheckIcon />}>{t('kycPeople.fromAnnualReport')}</AppBadge>}>
           <ContentCard className="p-4 typo-body text-(--text)">{shareholders.join(', ')}</ContentCard>
-        </Section>
-      )}
-
-      {!listed && (
-        <Section title={t('kycPeople.ownershipDeclaration')}>
-          <div className="flex flex-col gap-2">
-            <DeclRow checked={!!s.f.listcoParent} onToggle={() => toggleDecl('listcoParent')}>{t('kycPeople.listcoParent')}</DeclRow>
-            {!s.f.listcoParent && <DeclRow checked={!!s.f.noUbo} onToggle={() => toggleDecl('noUbo')}>{t('kycPeople.noUbo')}</DeclRow>}
-          </div>
         </Section>
       )}
 
@@ -221,33 +200,7 @@ function People() {
 
       <PersonDialog id={drawer?.id ?? null} initial={drawer?.draft ?? null} onClose={() => setDrawer(null)} />
 
-      <LossDialog
-        open={!!pending}
-        onOpenChange={o => !o && setPending(null)}
-        title={pending ? t(`kyc.loss.title.${pending}`) : ''}
-        intro={t('kyc.loss.intro')}
-        items={pending ? resetLoss(s, pending) : []}
-        hint={t('kyc.loss.hint')}
-        confirmLabel={t('kyc.loss.confirm')}
-        cancelLabel={t('kyc.loss.cancel')}
-        onConfirm={() => {
-          if (!pending)
-            return;
-          update(d => applyReset(d, pending));
-          setPending(null);
-          resync();
-        }}
-      />
     </FlowPage>
   );
 }
 
-/** 所有权声明的一行勾选;改动要先过损失确认,所以不直接绑表单 */
-function DeclRow({ checked, onToggle, children }: { checked: boolean; onToggle: () => void; children: ReactNode }) {
-  return (
-    <label className="flex cursor-pointer items-start gap-3 rounded-md border border-(--border) px-3 py-2.5">
-      <Checkbox className="mt-0.5" checked={checked} onCheckedChange={onToggle} />
-      <span className="typo-body text-(--text)">{children}</span>
-    </label>
-  );
-}
