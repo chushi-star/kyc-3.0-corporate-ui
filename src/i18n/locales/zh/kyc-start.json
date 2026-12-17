@@ -1,0 +1,39 @@
+{
+  "kycStart": {
+    "land": {
+      "title": "企业账户申请",
+      "intro": "MetaComp 邀请您为 <b>{{company}}</b> 完成开户。填写内容会随时保存。此链接只在本浏览器上激活 —— 要换设备，请返回上一屏扫描二维码。",
+      "yourCompany": "贵公司",
+      "timeTitle": "大约 15 分钟",
+      "timeDesc": "公司信息、相关人员、业务画像与税务居住地。",
+      "docsTitle": "准备好文件",
+      "docsDesc": "下面每一项提供一份合规文件即可 —— 一份文件可以同时覆盖多项：",
+      "peopleTitle": "UBO、董事与授权签署人的材料由您统一上传",
+      "peopleDesc": "他们不需要在场 —— 准备好各自的证件复印件即可。",
+      "start": "开始申请",
+      "continue": "继续申请",
+      "viewStatus": "查看申请状态",
+      "foot": "此链接仅供 {{company}} 使用，{{expiry}}后失效。",
+      "expiry": "7 天"
+    },
+    "basics": {
+      "title": "公司概况",
+      "coi": "注册国家 / 地区",
+      "ppb": "主要营业地",
+      "industry": "行业",
+      "industryL2": "二级行业",
+      "industryL2First": "请先选择行业",
+      "industryOther": "请具体说明",
+      "industryOtherPh": "说明公司做什么业务、客户是谁",
+      "listed": "是否为上市公司？",
+      "exchange": "证券交易所",
+      "ticker": "股票代码",
+      "tickerPh": "例如 D05"
+    },
+    "services": {
+      "title": "您想使用哪些服务？",
+      "hkBanner": "在基础服务之外加选任何服务，所有 UBO 与授权签署人都需要额外提供地址证明。",
+      "included": "已包含"
+    }
+  }
+}

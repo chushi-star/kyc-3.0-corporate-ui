@@ -1,0 +1,62 @@
+{
+  "kycCompany": {
+    "src": {
+      "verifyWith": "使用 <b>Corppass</b> 验证",
+      "orUpload": "或上传证件",
+      "coiDesc": "我们会从中读取公司信息",
+      "manual": "现在没有？我先手动填写",
+      "another": "换一种方式",
+      "manualIntro": "请按公司注册记录上的信息填写。",
+      "chooseFirst": "选择提供公司信息的方式",
+      "fromCorppass": "来自 Corppass",
+      "fromCoi": "来自注册证书",
+      "coiRead": "公司信息已从证书读取"
+    },
+    "listed": {
+      "reading": "正在读取 {{exchange}}: {{ticker}} 的公开披露…",
+      "filled": "根据 {{exchange}} 公开备案自动带出 · 2025 年报"
+    },
+    "company": {
+      "section": "公司",
+      "regNoUen": "注册编号（UEN）",
+      "regNo": "注册编号",
+      "regNoPh": "例如：202312345K",
+      "coName": "法定全名",
+      "coType": "公司类型",
+      "coTypePh": "例如：私人股份有限公司",
+      "incDate": "注册成立日期",
+      "incCountry": "注册成立地",
+      "address": "注册营业地址",
+      "city": "城市",
+      "cityPh": "城市 / 城镇",
+      "addrLine1": "地址第 1 行",
+      "addrLine2": "地址第 2 行",
+      "addrLine3": "地址第 3 行",
+      "activity": "主营活动",
+      "activityHint": "这一项已覆盖业务性质证明，您不用再上传。",
+      "website": "网站",
+      "websitePh": "https://",
+      "websiteHint": "同时可作为业务性质的证明"
+    },
+    "express": {
+      "title": "正在连接 Corppass",
+      "desc": "请在 Singpass App 中确认请求。"
+    },
+    "docs": {
+      "uploadAll": "一次全部上传",
+      "sorting": "正在归类您的文件…",
+      "sorted_other": "已自动归类 {{count}} 个文件",
+      "ready": "已备齐 {{n}} / {{total}}",
+      "done": "已完成",
+      "needed": "需要",
+      "anyOne": "任选一份，按优先顺序",
+      "registryExtract": "登记册摘录",
+      "viaCorppass": "已通过 Corppass 验证",
+      "fromRegistry": "已通过 {{registry}} 核验",
+      "usingAbove": "沿用上面那份文件",
+      "uploadAbove": "在上面传一次即可，这一项也一并覆盖。",
+      "activityVia": "{{nature}} · 已通过 Corppass 验证",
+      "listTitle": "所需文件"
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "kycProfile": {
+    "business": {
+      "purpose": "Purpose of account opening",
+      "purposeOther": "Please specify",
+      "turnover": "Expected annual turnover (USD)",
+      "publicFilings": "Public filings",
+      "ppb": "Principal place of business",
+      "topJur": "Top 3 jurisdictions of customer base",
+      "tradeAmt": "Expected trading volume / month (USD)",
+      "tradeFreq": "Expected trading frequency / month",
+      "sof": "Declaration of source of funds",
+      "sofAmt": "Total amount from these sources (USD)",
+      "sofExtra": {
+        "cryptoMining": "Crypto mining",
+        "cryptoInvestment": "Crypto investment",
+        "uboCapital": "UBO capital injection"
+      }
+    },
+    "tax": {
+      "noTaxRes": "The company has no tax residency",
+      "reason": "Reason",
+      "reasonPh": "Why the company has no tax residency",
+      "country": "Tax residence or jurisdiction",
+      "tin": "Tax identification number (TIN)",
+      "tinPh": "or employer identification number (EIN)",
+      "usEntity": "Is the company a US person?",
+      "irsSub": "Download it from the IRS, sign and date it, then upload it here",
+      "w8eSub": "This is {{desc}} · {{sub}}",
+      "irsLink": "Get the blank {{form}} from irs.gov"
+    },
+    "partner": {
+      "type": "Partner type",
+      "clients": "Who are your clients?",
+      "client": {
+        "individuals": "Individuals",
+        "corporates": "Corporates",
+        "fis": "Financial institutions"
+      },
+      "reach": "Expected clients in 12 months",
+      "markets": "Markets you serve",
+      "agree": "I have read the <b>Channel Partner Agreement</b> and <b>Partner AML obligations</b>"
+    },
+    "declare": {
+      "agreements": "Agreements",
+      "count": "{{n}}/{{m}} agreed",
+      "agreed": "Agreed",
+      "read": "Read",
+      "readAll": "Read and agree to every agreement",
+      "submit": "Agree and continue",
+      "toast": "Agreements agreed",
+      "iAgree": "I agree",
+      "page": "Page 1 of 1",
+      "title": {
+        "client": "Client Agreement · {{hub}}"
+      },
+      "name": {
+        "client": "Client Agreement",
+        "dpt": "DPT Service Agreement",
+        "partner": "Channel Partner Agreement"
+      },
+      "body": {
+        "aboutTitle": "1. About this agreement",
+        "aboutHub": "This {{name}} sets out the terms on which {{hub}} provides services to you. It applies together with the product terms for each service you use.",
+        "aboutWe": "This {{name}} sets out the terms on which we provide services to you. It applies together with the product terms for each service you use.",
+        "obligationsTitle": "2. Your obligations",
+        "obligations": "You confirm the information you gave us is true and complete, and you will tell us promptly if it changes. You must keep your login details secure.",
+        "risksTitle": "3. Risks",
+        "risks": "The value of digital assets and wealth products can go down as well as up. You may lose some or all of the money you put in. Transfers on a blockchain usually cannot be reversed.",
+        "feesTitle": "4. Fees",
+        "fees": "Fees and charges for each service are shown in the app before you confirm a transaction.",
+        "dataTitle": "5. Data and privacy",
+        "data": "We use your personal data to provide the services, meet our legal obligations and prevent financial crime, as set out in our Privacy Policy.",
+        "endingTitle": "6. Ending this agreement",
+        "ending": "You can close your account at any time. We may suspend or close it where the law or our risk policy requires."
+      }
+    }
+  }
+}

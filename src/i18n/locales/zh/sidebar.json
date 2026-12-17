@@ -1,0 +1,11 @@
+{
+  "sidebar": {
+    "menu": {
+      "language": "语言",
+      "theme": "主题",
+      "themeDark": "深色",
+      "themeLight": "浅色",
+      "themeSystem": "跟随系统"
+    }
+  }
+}

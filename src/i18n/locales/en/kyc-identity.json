@@ -1,0 +1,151 @@
+{
+  "kycIdentity": {
+    "title": "Identity verification",
+    "poi": "Proof of Identity",
+    "step1": "Step 1 · Proof of Identity",
+    "step2": "Step 2 · Liveness check",
+    "fastest": "Fastest with {{name}}",
+    "uploadDoc": "Upload a document",
+    "orUpload": "Or upload a document",
+    "verifyWith": "Verify with {{name}}",
+    "opt": {
+      "govSub": "Instant · details filled from government records",
+      "idSub": "Both sides required · at least 6 months validity",
+      "idSubSg": "NRIC · Both sides required · at least 6 months validity",
+      "passportSub": "At least 6 months validity"
+    },
+    "doc": {
+      "passport": "Passport",
+      "nric": "NRIC",
+      "govId": "Government-issued ID",
+      "singpass": "Singpass Myinfo",
+      "iamsmart": "iAM Smart",
+      "id": "ID"
+    },
+    "idNo": {
+      "passport": "Passport number",
+      "nric": "NRIC number",
+      "id": "ID number",
+      "singpass": "NRIC / FIN",
+      "iamsmart": "HKID number",
+      "any": "Identification / passport number"
+    },
+    "side": {
+      "photo": "Photo side",
+      "other": "Other side",
+      "passportPage": "Passport photo page",
+      "photoHint": "The side with your photo",
+      "otherHint": "The side with your address and the rest of your details"
+    },
+    "qc": {
+      "sidePassport": "passport photo page",
+      "sideOther": "other side",
+      "sidePhoto": "photo side",
+      "side": {
+        "title": "This doesn't look like the {{side}}",
+        "desc": "Please upload the {{side}}."
+      },
+      "cut": {
+        "title": "Part of the document is cut off",
+        "desc": "Make sure all four corners are visible."
+      },
+      "blur": {
+        "title": "The image is blurry",
+        "desc": "Upload a sharper scan or photo."
+      },
+      "glare": {
+        "title": "There is glare on the document",
+        "desc": "Use a scan, or take the photo away from direct light."
+      }
+    },
+    "tag": {
+      "verified": "Verified",
+      "uploaded": "Uploaded",
+      "failed": "Failed",
+      "locked": "Locked",
+      "selected": "Selected"
+    },
+    "files_one": "{{count}} file · uploaded {{when}}",
+    "files_other": "{{count}} files · uploaded {{when}}",
+    "fromGov": "Details retrieved from government records",
+    "viewDetails": "View extracted details",
+    "earlier": "earlier",
+    "todayAt": "Today, 9:41",
+    "start": "Start",
+    "tryAgain": "Try again",
+    "verified": "Identity verified",
+    "lv": {
+      "title": "Liveness check",
+      "failedSub": "3 attempts did not go through · our team will review this",
+      "completed": "Completed · {{when}}",
+      "lastStep": "Last step",
+      "lockedAfterDoc": "Available after your {{doc}} is verified",
+      "lockedAfterPoi": "Available after your Proof of Identity is verified"
+    },
+    "up": {
+      "intro": "A scan or a photo of the original — all four corners visible, in focus and free of glare.",
+      "sideOk": "Photo side is clear and complete"
+    },
+    "gov": {
+      "connecting": "Connecting to {{name}}",
+      "approve": "Approve the request in the {{name}} app.",
+      "failTitle": "We could not verify you with {{name}}",
+      "denied": "The request was declined in the {{name}} app.",
+      "timeout": "{{name}} did not respond in time, or is temporarily unavailable.",
+      "whatTitle": "What you can do",
+      "whatSg": "Verify with a document instead — your NRIC or passport works just as well. Or try {{name}} again.",
+      "whatHk": "Verify with a document instead — your passport works just as well. Or try {{name}} again.",
+      "retry": "Try {{name}} again",
+      "another": "Choose another method"
+    },
+    "confirm": {
+      "title": "Check your details",
+      "titleGov": "Confirm your details",
+      "sub": "Edit anything that doesn't match your document.",
+      "subGov": "We've filled in your details from government records. Fill in anything missing.",
+      "fullName": "Full legal name",
+      "dob": "Date of birth",
+      "nationality": "Nationality",
+      "expiry": "Expiry date",
+      "expiryBad": "Must be valid for at least 6 more months",
+      "expiryToast": "Document must be valid for at least 6 more months",
+      "looksGood": "Looks good"
+    },
+    "face": {
+      "introTitle": "One last check",
+      "introDesc": "A short selfie video, about a minute, to confirm it is really you.",
+      "start": "Start liveness check",
+      "attempt": "Attempt {{n}} of 3",
+      "failTitle": "Liveness check failed",
+      "failDesc": "Three attempts did not go through. You saw the reason for each one.",
+      "nowTitle": "What happens now",
+      "nowDesc": "You can finish the rest of your application and submit it — this does not stop you. Our team will look at it when they review your application.",
+      "allTried": "We have tried every automatic check we have. Our team will take it from here.",
+      "ready": "Ready for another try"
+    },
+    "vendor": {
+      "secure": "Secure liveness check",
+      "failTitle": "Verification failed",
+      "attempt": "Attempt {{n}} of 3",
+      "passTitle": "Verification complete",
+      "passDesc": "Taking you back to your application…",
+      "hold": "Hold still…",
+      "position": "Position your face in the frame",
+      "follow": "Follow the instructions on screen.",
+      "camera": "Allow camera access when asked. You will be guided through a few short movements."
+    },
+    "demo": {
+      "title": "Demo controls · not part of the product",
+      "qc": {
+        "side": "Next upload: wrong side",
+        "cut": "Next upload: cut off",
+        "blur": "Next upload: blurry",
+        "glare": "Next upload: glare"
+      },
+      "govDenied": "Simulate customer declining",
+      "govTimeout": "Simulate timeout / unavailable",
+      "lvPass": "Simulate pass",
+      "lvFail": "Simulate fail"
+    }
+  }
+}

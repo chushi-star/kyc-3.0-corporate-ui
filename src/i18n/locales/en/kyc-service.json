@@ -1,0 +1,52 @@
+{
+  "kycService": {
+    "neededFor": "Needed for the services you picked",
+    "done": "Done",
+    "next": "Next",
+    "submit": "Submit",
+    "submitted": "Submitted for review",
+    "raqFirst": "Finish the risk awareness assessment first",
+    "raq": {
+      "title": "Risk Awareness Assessment",
+      "questionOf": "Question {{i}} of {{n}}",
+      "statusPassed": "Passed · all {{n}} correct",
+      "statusCount": "{{n}} questions",
+      "seeResult": "See my result"
+    },
+    "inv": {
+      "title": "Accredited Investor Application",
+      "rowNone": "Not applying · retail products only",
+      "rowOptional": "Optional · unlocks the accredited-investor products",
+      "which": "Which one applies to you?",
+      "whichHint": "Optional. Amounts are in Singapore dollars, or the equivalent in another currency.",
+      "proofLicence": "Licence or regulatory status proof",
+      "docType": "Document type",
+      "docTypePh": "Select a document type",
+      "confirmation": "Confirmation",
+      "scrollHint": "Scroll inside the box to read it all"
+    },
+    "add": {
+      "title": "Additional services",
+      "inReview": "Added · in review",
+      "adding": "Adding <b>{{names}}</b>",
+      "noExtraTitle": "No extra information needed",
+      "noExtraDesc": "We already have everything these services require."
+    },
+    "q": {
+      "checklistRef": "Additional onboarding checklist ({{ref}}).",
+      "comingSoon": "The questionnaire for this industry will be available soon. You can continue with the other steps.",
+      "scopeOwnUse": "For own operational use only Sections 1–3 and 10 apply.",
+      "secSq": "{{no}}. {{title}}",
+      "secQ": "Section {{no}} — {{title}}",
+      "docsTitle": "Supporting documents",
+      "docsHint": "Subject to the applicable laws and regulations of your country.",
+      "docsLabel": "{{name}} documents",
+      "docsMulti": "You can upload multiple files",
+      "supporting": "Supporting documents",
+      "supportingOpt": "Supporting documents (if applicable)",
+      "years": "years",
+      "calculated": "Calculated automatically",
+      "declOk": "I confirm that the answers provided in this questionnaire are complete and correct to my honest belief, and that I am authorised to make this confirmation on behalf of the company."
+    }
+  }
+}

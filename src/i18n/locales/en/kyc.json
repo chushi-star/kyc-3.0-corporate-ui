@@ -1,0 +1,171 @@
+{
+  "kyc": {
+    "common": {
+      "continue": "Continue",
+      "saveAndContinue": "Save and continue",
+      "back": "Back",
+      "required": "Required",
+      "selectOne": "Select one",
+      "selectAtLeastOne": "Select at least one",
+      "selectUpTo": "Select up to {{max}}",
+      "completeHighlighted": "Please complete the highlighted fields",
+      "saved": "Saved",
+      "viewOnly": "Submitted applications are view only",
+      "progressSaved": "Your progress is saved",
+      "yes": "Yes",
+      "no": "No",
+      "edit": "Edit",
+      "remove": "Remove",
+      "cancel": "Cancel",
+      "confirm": "Confirm",
+      "close": "Close",
+      "optional": "Optional",
+      "minutes": "{{count}} min",
+      "uploadHint": "PDF, JPG or PNG · up to 10 MB",
+      "secureLink": "Secure application link",
+      "secureLinkRef": "Secure application link · {{ref}}",
+      "selectDate": "Select a date"
+    },
+    "step": {
+      "basics": {
+        "title": "About your company",
+        "desc": "Country, industry and listing status"
+      },
+      "services": {
+        "title": "Products & services",
+        "desc": "What you want the account to do"
+      },
+      "company": {
+        "title": "Company details",
+        "descListed": "From {{exchange}} filings via ticker",
+        "descSg": "Corppass, Certificate of Incorporation or manual entry",
+        "desc": "Certificate of Incorporation or manual entry"
+      },
+      "docs": {
+        "title": "Company documents",
+        "desc": "Ownership, directors, status, business nature"
+      },
+      "people": {
+        "title": "UBOs, directors & signatories",
+        "titleListed": "Directors & signatories",
+        "descListed": "Directors prefilled from the exchange filings",
+        "desc": ""
+      },
+      "business": {
+        "title": "Business profile",
+        "desc": "Purpose, turnover, source of funds"
+      },
+      "indck": {
+        "title": "Industry questionnaire",
+        "desc": ""
+      },
+      "service": {
+        "title": "Service requirements",
+        "descBoth": "Risk assessment and investor declaration",
+        "descRaq": "Risk awareness assessment",
+        "descInv": "Accredited investor application · optional",
+        "desc": "Extra details for the services you picked"
+      },
+      "partner": {
+        "title": "Channel Partner",
+        "desc": ""
+      },
+      "tax": {
+        "title": "Tax residence",
+        "desc": ""
+      },
+      "declare": {
+        "title": "Sign agreements",
+        "desc": "Read and agree, then you can submit"
+      },
+      "review": {
+        "title": "Review & submit",
+        "desc": "Check everything, then send it in"
+      }
+    },
+    "checklist": {
+      "open": "Your checklist",
+      "title": "Your checklist",
+      "done": "{{done}} of {{total}} done",
+      "ready": "ready to submit",
+      "left": "about {{count}} min left",
+      "mix": "{{standard}} standard steps",
+      "mixAddon": "{{standard}} standard steps + {{addon}} from your services",
+      "before": "Before we start",
+      "list": "Your checklist",
+      "finish": "Finish",
+      "here": "You are here",
+      "prefilled": "Prefilled — just check it",
+      "addon": "From your services"
+    },
+    "slot": {
+      "coi": {
+        "name": "Certificate of Incorporation",
+        "sub": "Date, place, type, registration no., legal name, address"
+      },
+      "incum": {
+        "name": "Certificate of Incumbency",
+        "sub": "Dated within 3 months · showing the listed parent as shareholder"
+      },
+      "shreg": {
+        "name": "Shareholder Register",
+        "sub": "Showing the listed parent holding 50% or more"
+      },
+      "own": {
+        "name": "Ownership (UBO)",
+        "sub": ""
+      },
+      "dir": {
+        "name": "Board of Directors",
+        "sub": ""
+      },
+      "nature": {
+        "name": "Business nature",
+        "sub": ""
+      },
+      "uec": {
+        "name": "UEC Declaration Form",
+        "sub": ""
+      }
+    },
+    "loss": {
+      "intro": "This change clears what you already provided:",
+      "hint": "We'll take you back to redo these steps. Everything else you've filled in stays.",
+      "confirm": "Change anyway",
+      "cancel": "Keep it as it is",
+      "title": {
+        "coi": "Change the country of incorporation?",
+        "listed": "Change the listing status?",
+        "listcoParent": "Change the ownership declaration?",
+        "noUbo": "Change the ownership declaration?"
+      },
+      "svcTitle": "Remove this service?",
+      "svcIntro": "Removing <b>{{name}}</b> also clears what you already provided for it:",
+      "svcHint": "Add the service back later and you will need to provide these again.",
+      "svcConfirm": "Remove anyway",
+      "svcCancel": "Keep it",
+      "svcRemoved": "Removed {{name}}",
+      "item": {
+        "services": "Your selected services ({{names}})",
+        "raqAnswers": "Your risk awareness assessment answers",
+        "investorDeclaration": "Your investor status declaration",
+        "companyDetails": "The company details you confirmed ({{name}})",
+        "people": "Everyone you added to the people list ({{count}})",
+        "ubos": "The UBOs you declared, with their documents ({{names}})",
+        "uecs": "The UECs you declared, with their documents ({{names}})"
+      }
+    },
+    "agr": {
+      "client": "Client Agreement · {{hub}}",
+      "dpt": "DPT Service Agreement",
+      "partner": "Channel Partner Agreement"
+    },
+    "page": {
+      "home": "Application home",
+      "status": "Application status",
+      "addsvc": "Additional services",
+      "identity": "Identity verification",
+      "face": "Liveness check"
+    }
+  }
+}

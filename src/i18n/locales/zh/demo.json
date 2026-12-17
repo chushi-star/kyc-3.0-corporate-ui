@@ -1,0 +1,39 @@
+{
+  "demo": {
+    "open": "演示控制",
+    "title": "演示控制",
+    "subtitle": "企业 KYC · 网页端",
+    "scenarios": "场景",
+    "pages": "页面",
+    "review": "审核进度(补件 · EDD 都走补充资料)",
+    "addService": "追加服务 CRRM 审核(已通过后)",
+    "reset": "重置",
+    "preset": {
+      "fresh": { "t": "新开户", "d": "从首页入口开始" },
+      "submittedHigh": { "t": "已提交 · CRRM 高风险", "d": "审核状态:风险结果 → EDD → 开户" },
+      "fi": { "t": "金融行业 · 非上市", "d": "A2.2.1 + A4 FI 清单 + DPT" },
+      "listed": { "t": "上市", "d": "A2.3.1 · HKEX · 代币理财" },
+      "b2b": { "t": "B2B 进出口", "d": "A4.2.2 · V02 行业问卷" }
+    },
+    "page": {
+      "home": "首页入口",
+      "basics": "公司概况",
+      "reject": "拒绝",
+      "services": "产品与服务",
+      "identity": "· 身份验证",
+      "confirm": "· 信息确认",
+      "face": "· 活体检测",
+      "review": "确认提交",
+      "submitted": "提交成功",
+      "status": "审核状态",
+      "rfi": "补充资料",
+      "addsvc": "追加服务"
+    },
+    "rev": { "review": "审核中", "rfi": "需补充资料", "edd": "需补充资料 · EDD", "ok": "通过 · 开户", "rej": "拒绝" },
+    "submittedElsewhere": "客户在别处已提交",
+    "submittedElsewhereToast": "已在别处提交 · 这条不再展示",
+    "addReviewing": "审核中",
+    "addApprove": "通过",
+    "notEligibleDemo": "您必须年满 18 岁才能开户。"
+  }
+}

@@ -1,0 +1,10 @@
+node_modules
+dist
+.output
+.DS_Store
+*.local
+.tanstack/
+.claude/settings.local.json
+.vscode/
+.idea/
+dist-offline

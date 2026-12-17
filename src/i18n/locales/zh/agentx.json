@@ -1,0 +1,50 @@
+{
+  "agentx": {
+    "pane": {
+      "title": "AgentX",
+      "open": "打开 AgentX",
+      "close": "收起",
+      "ask": "问 AgentX"
+    },
+    "chat": {
+      "emptyTitle": "今天有什么可以帮你？",
+      "emptyHint": "填写过程中有任何问题，都可以问我。",
+      "placeholder": "回复 AgentX…",
+      "send": "发送",
+      "thinking": "AgentX 正在处理…"
+    },
+    "demo": {
+      "fallback": "这是演示版 —— AgentX 还没有接入，目前只能回答上面推荐的几个问题。"
+    },
+    "call": {
+      "start": "和 AgentX 通话",
+      "greeting": "嗨，我是 AgentX。这一步有什么问题都可以问我。",
+      "fallback": "这个问题演示版里我还答不了 —— 可以问我这一步推荐的那几个问题。",
+      "ended": "通话已结束 · {{dur}}",
+      "endedTyping": "已改用打字 · {{dur}}",
+      "end": "挂断",
+      "mute": "静音",
+      "unmute": "取消静音",
+      "muted": "已静音",
+      "type": "改用打字",
+      "minimize": "一边说一边看表单",
+      "expand": "展开通话",
+      "cantHear": "这个浏览器在这里听不到声音，AgentX 只能说。点键盘可以改用打字。",
+      "mode": {
+        "idle": "",
+        "connect": "正在接通",
+        "speak": "正在说",
+        "listen": "正在听",
+        "think": "请稍等",
+        "online": "通话中"
+      }
+    },
+    "attach": {
+      "add": "添加附件",
+      "remove": "移除 {{name}}",
+      "limit": "最多 {{count}} 个文件",
+      "received_one": "收到了 —— {{names}}。演示版里我还不能替您归档，请在页面上对应的上传框里上传。",
+      "received_other": "收到 {{count}} 个文件 —— {{names}}。演示版里我还不能替您归档，请在页面上对应的上传框里上传。"
+    }
+  }
+}

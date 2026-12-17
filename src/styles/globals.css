@@ -1,0 +1,291 @@
+@import 'tailwindcss';
+@import './theme.css';
+
+/* `dark:` 跟主题开关(<html data-theme="dark">)走,而非系统 prefers-color-scheme,否则主题与系统不一致时判反。 */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+@plugin "tailwindcss-animate";
+
+/* ============================================================================
+   App 入口 —— 仅 app 专属样式
+   ----------------------------------------------------------------------------
+   设计系统层(设计 token + shadcn 桥 + 动画 + 字体 + data-viz 色板)在 theme.css。
+   本文件只放 app 专属:入口 import、base body、app 布局/品牌 token、typo-* 工具类,
+   以及 select 箭头、AgentX 标识与面板光效等 app 级零件。
+   ============================================================================ */
+
+/* ─────────────────────────────────────────
+   App 布局 + 品牌 token(不属于 CDS 契约)
+───────────────────────────────────────── */
+:root {
+  /* 顶栏高度含状态栏安全区(配合 `viewport-fit=cover`);别改回裸 60px。 */
+  --header-h: calc(60px + env(safe-area-inset-top, 0px));
+  /* 顶栏上方要让出的高度 = 状态栏安全区;顶栏与 AgentX 侧栏标题行用它把 60px 那一行压下去 */
+  --header-pt: env(safe-area-inset-top, 0px);
+
+  /* Logo 品牌填充色 */
+  --logo-fill: var(--purple-900);
+}
+[data-theme='dark'] {
+  --logo-fill: var(--neutral-0);
+}
+
+/* ─────────────────────────────────────────
+   Base
+───────────────────────────────────────── */
+/*
+  根背景显式给:Safari 26 的玻璃带在页面不可滚时取根颜色,透明就画成白条。
+  弹窗开着时压暗根颜色无效(body 锁定期间 Safari 不重新取色),别再试。
+*/
+html {
+  background-color: var(--surface);
+}
+body {
+  margin: 0;
+}
+/* 焦点环全局隐形(按需求关闭,属可访问性回退,恢复就整块删掉)。
+   在此一次收口而非逐组件删 class,免得被 shadcn 升级覆盖;元素自身声明的装饰性 ring 不受影响。 */
+*:focus,
+*:focus-visible,
+*:has(:focus),
+*:has(:focus-visible),
+:where(.peer):focus ~ *,
+:where(.peer):focus-visible ~ * {
+  outline: none;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-shadow: 0 0 #0000;
+  --tw-inset-ring-shadow: 0 0 #0000;
+  --color-ring: transparent;
+}
+@layer base {
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+    /* 调字距改 theme.css 的 --tracking,别改这里 */
+    letter-spacing: var(--tracking);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button,
+  input,
+  select,
+  textarea,
+  optgroup {
+    font-family: inherit;
+    font-size: inherit;
+  }
+
+  /*
+   * 去掉 autofill 高亮底色。UA 样式带 `!important` 压不过,改用 `background-clip: text` 裁进字形
+   * 再用 `-webkit-text-fill-color` 盖回字。不用 inset box-shadow 重画:输入框是透明底,写死 token 总有一处对不上。
+   */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  input:-webkit-autofill:active,
+  textarea:-webkit-autofill,
+  select:-webkit-autofill {
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: var(--text);
+    caret-color: var(--text);
+    /* Firefox 走 filter 而不是背景色 */
+    filter: none;
+  }
+}
+
+/* APPONLY_PLACEHOLDER */
+
+/* ─────────────────────────────────────────
+   Numerals — 等宽只给表格
+───────────────────────────────────────── */
+/*
+ * 等宽数字只在表格里生效(需要按列对齐);其余位置用比例数字,Poppins 的 `1` 等宽时两侧有空洞。
+ * 不带 `.tabular-nums` 的字距收紧,否则文字列也会被压。
+ */
+table {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── 自定义 select 箭头 ────────────────── */
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23868fa0' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 13px 13px;
+  padding-right: 32px;
+}
+[data-theme='dark'] select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%239090a8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+}
+
+/* ─────────────────────────────────────────
+   排版尺度(.typo-*),对应 CDS 字阶
+   只含字号 + 行高 + 字距,故意不含字重,配合 Tailwind 字重工具类使用。
+───────────────────────────────────────── */
+@utility typo-headline-1 {
+  font-size: 64px;
+  line-height: 80px;
+  letter-spacing: -0.025em;
+}
+@utility typo-headline-2 {
+  font-size: 56px;
+  line-height: 74px;
+  letter-spacing: -0.025em;
+}
+@utility typo-headline-3 {
+  font-size: 40px;
+  line-height: 58px;
+  letter-spacing: -0.02em;
+}
+@utility typo-h1 {
+  font-size: 32px;
+  line-height: 44px;
+  letter-spacing: -0.02em;
+}
+/* h1 / h2 的收敛档:大数字(资产总额、AUM 等)在宽屏用,比标题档小一号,避免数字压过版面 */
+@utility typo-h1-sm {
+  font-size: 30px;
+  line-height: 40px;
+  letter-spacing: -0.02em;
+}
+@utility typo-h2 {
+  font-size: 28px;
+  line-height: 40px;
+  letter-spacing: -0.015em;
+}
+@utility typo-h2-sm {
+  font-size: 26px;
+  line-height: 36px;
+  letter-spacing: -0.015em;
+}
+@utility typo-h3 {
+  font-size: 24px;
+  line-height: 32px;
+  letter-spacing: -0.01em;
+}
+@utility typo-h4 {
+  font-size: 22px;
+  line-height: 32px;
+  letter-spacing: -0.01em;
+}
+@utility typo-h5 {
+  font-size: 18px;
+  line-height: 28px;
+}
+@utility typo-body-lg {
+  font-size: 16px;
+  line-height: 24px;
+}
+@utility typo-body {
+  font-size: 14px;
+  line-height: 20px;
+}
+@utility typo-body-sm {
+  font-size: 12px;
+  line-height: 16px;
+}
+@utility typo-caption {
+  font-size: 12px;
+  line-height: 16px;
+}
+/* 音阶最小一档,只给方寸之地的辅助字(徽标、计数角标、窄格标签),⛔ 别当正文用。 */
+@utility typo-micro {
+  font-size: 10px;
+  line-height: 14px;
+}
+
+/* 隐藏滚动条但保留滚动 */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* ─────────────────────────────────────────
+   Numerals
+───────────────────────────────────────── */
+/* 纯数字元素:锁等宽并收一点字距,减轻 Poppins `1` 两侧的空洞(均匀字距不影响等宽性)。
+   只给纯数字元素用,混排文本会连字母一起压。 */
+.tabular-nums {
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings:
+    'tnum' on,
+    'lnum' on;
+  letter-spacing: -0.03em;
+}
+
+/* 点阵扫光(AgentX 对话面板打开时的入场):铺满的细小圆点,被一条从上往下移的光带照到才显出来,其余透明。
+   圆点 10px 一格、在面板里居中对称;圆点固定不动,动的是 mask 上那条亮带(`dot-scan` 关键帧,theme.css),所以看起来是「光扫过点阵」而不是点在移动。
+   亮带左低右高斜 15°(165deg),芯宽约四成框高,两侧渐隐;扫一次停在框外,整层回到透明。
+   mask 图块取 80% 框高、亮带只占它中间一半:斜着的亮带碰不到图块上下边,不会被切出一道水平的硬边。 */
+.dot-scan {
+  background-image: radial-gradient(circle, color-mix(in oklab, var(--accent) 20%, transparent) 0.7px, transparent 1px);
+  background-size: 10px 10px;
+  /* space:整格铺满、多出来的空隙匀进格间 —— 最外一圈圆点离四边都是半格(5px),左右、上下对称,不会一边贴边一边空 */
+  background-repeat: space;
+  mask-image: linear-gradient(165deg, transparent 25%, #000 47%, #000 53%, transparent 75%);
+  mask-size: 100% 80%;
+  mask-repeat: no-repeat;
+  mask-position: 0 -200%;
+}
+/* 品牌光晕的流动版(AgentX 面板底色,见 PaneWash):两团极淡的 --accent-subtle 光晕,画布放大一倍,
+   配 `animate-wash-flow` 缓慢来回漂。 */
+.brand-wash-flow {
+  background-image:
+    radial-gradient(60% 70% at 8% 0%, var(--accent-subtle) 0%, transparent 62%),
+    radial-gradient(60% 70% at 92% 100%, var(--accent-subtle) 0%, transparent 62%);
+  background-size: 200% 200%;
+}
+/* ── AgentX 标识 ─────────────────────────────────
+   底:原型 .hero-mark 的深夜紫 —— 左上一点紫光,往右下压到近黑。不随主题翻(深色完成页 ↔ 浅色首页转场时不变色)。 */
+.agentx-mark-bg {
+  background-image: radial-gradient(120% 120% at 20% 10%, var(--purple-800) 0%, var(--purple-990) 60%);
+  /* 换图标(邮件等)时的图标色,同样不随主题翻 */
+  color: var(--purple-100);
+}
+/* 四芒星(原型 SPARK 路径)用 mask 裁出,里面是一条斜向的炫彩色带:金 → 浅紫 → 青 → 浅蓝 → 金。
+   色带排两个完整周期、画布 200%,`iris-flow` 把背景位置从 0 推到 100% —— 正好平移一个周期,循环处无缝。 */
+.agentx-star-iris {
+  background-image: linear-gradient(
+    120deg,
+    var(--amber-300),
+    var(--purple-300),
+    var(--cyan-300),
+    var(--blue-300),
+    var(--amber-300),
+    var(--purple-300),
+    var(--cyan-300),
+    var(--blue-300),
+    var(--amber-300)
+  );
+  background-size: 200% 200%;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12%201.8C12.7%207.4%2016.6%2011.3%2022.2%2012C16.6%2012.7%2012.7%2016.6%2012%2022.2C11.3%2016.6%207.4%2012.7%201.8%2012C7.4%2011.3%2011.3%207.4%2012%201.8Z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+/* ─────────────────────────────────────────
+   自动填表:字段被系统填上时描边闪一下再淡掉(useFieldFx)
+───────────────────────────────────────── */
+@theme {
+  --animate-field-fill: field-fill 1.6s ease-out;
+
+  @keyframes field-fill {
+    /* 只一圈 1px 浅紫描边,看得出变化即可,不抢眼 */
+    0%,
+    35% {
+      box-shadow: 0 0 0 1px var(--accent-secondary-border);
+    }
+    100% {
+      box-shadow: 0 0 0 1px transparent;
+    }
+  }
+}

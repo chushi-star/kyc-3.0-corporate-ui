@@ -1,0 +1,150 @@
+{
+  "kycIdentity": {
+    "title": "身份验证",
+    "poi": "身份证明",
+    "step1": "第 1 步 · 身份证明",
+    "step2": "第 2 步 · 活体检测",
+    "fastest": "用 {{name}} 最快",
+    "uploadDoc": "上传证件",
+    "orUpload": "或上传证件",
+    "verifyWith": "使用 {{name}} 验证",
+    "opt": {
+      "govSub": "即时 · 信息来自政府记录",
+      "idSub": "正反面都要 · 有效期至少还有 6 个月",
+      "idSubSg": "NRIC · 正反面都要 · 有效期至少还有 6 个月",
+      "passportSub": "有效期至少还有 6 个月"
+    },
+    "doc": {
+      "passport": "护照",
+      "nric": "NRIC",
+      "govId": "政府签发证件",
+      "singpass": "Singpass Myinfo",
+      "iamsmart": "iAM Smart",
+      "id": "证件"
+    },
+    "idNo": {
+      "passport": "护照号码",
+      "nric": "NRIC 号码",
+      "id": "证件号码",
+      "singpass": "NRIC / FIN",
+      "iamsmart": "香港身份证号码",
+      "any": "证件 / 护照号码"
+    },
+    "side": {
+      "photo": "带照片的一面",
+      "other": "另一面",
+      "passportPage": "护照照片页",
+      "photoHint": "带照片的那一面",
+      "otherHint": "带地址和其余信息的那一面"
+    },
+    "qc": {
+      "sidePassport": "护照照片页",
+      "sideOther": "另一面",
+      "sidePhoto": "带照片的一面",
+      "side": {
+        "title": "这看起来不是{{side}}",
+        "desc": "请上传{{side}}。"
+      },
+      "cut": {
+        "title": "证件有部分被裁掉了",
+        "desc": "请确保四个角都完整可见。"
+      },
+      "blur": {
+        "title": "图片不清晰",
+        "desc": "请上传更清晰的扫描件或照片。"
+      },
+      "glare": {
+        "title": "证件上有反光",
+        "desc": "请用扫描件,或避开直射光重新拍照。"
+      }
+    },
+    "tag": {
+      "verified": "已验证",
+      "uploaded": "已上传",
+      "failed": "未通过",
+      "locked": "未解锁",
+      "selected": "已选择"
+    },
+    "files_other": "{{count}} 个文件 · 上传于{{when}}",
+    "fromGov": "信息取自政府记录",
+    "viewDetails": "查看已读取的信息",
+    "earlier": "之前",
+    "todayAt": "今天 9:41",
+    "start": "开始",
+    "tryAgain": "再试一次",
+    "verified": "身份已验证",
+    "lv": {
+      "title": "活体检测",
+      "failedSub": "已尝试 3 次未通过 · 我们的团队会复核",
+      "completed": "已完成 · {{when}}",
+      "lastStep": "最后一步",
+      "lockedAfterDoc": "需先完成{{doc}}验证",
+      "lockedAfterPoi": "需先完成身份证明验证"
+    },
+    "up": {
+      "intro": "原件的扫描件或照片 —— 四角完整、清晰、无反光。",
+      "sideOk": "带照片的一面清晰完整"
+    },
+    "gov": {
+      "connecting": "正在连接 {{name}}",
+      "approve": "请在 {{name}} App 中确认请求。",
+      "failTitle": "无法通过 {{name}} 完成验证",
+      "denied": "请求已在 {{name}} App 中被拒绝。",
+      "timeout": "{{name}} 未及时响应,或暂时不可用。",
+      "whatTitle": "您可以这样做",
+      "whatSg": "改用证件验证 —— NRIC 或护照都一样可以。也可以再试一次 {{name}}。",
+      "whatHk": "改用证件验证 —— 护照一样可以。也可以再试一次 {{name}}。",
+      "retry": "再试一次 {{name}}",
+      "another": "换一种认证方式"
+    },
+    "confirm": {
+      "title": "核对您的信息",
+      "titleGov": "确认您的信息",
+      "sub": "与证件不一致的地方请修改。",
+      "subGov": "我们已根据政府记录填好，请补齐缺失项。",
+      "fullName": "法定全名",
+      "dob": "出生日期",
+      "nationality": "国籍",
+      "expiry": "有效期至",
+      "expiryBad": "有效期须至少还有 6 个月",
+      "expiryToast": "证件有效期须至少还有 6 个月",
+      "looksGood": "没问题"
+    },
+    "face": {
+      "introTitle": "最后一项",
+      "introDesc": "一段约一分钟的自拍视频，确认是您本人。",
+      "start": "开始活体检测",
+      "attempt": "第 {{n}} 次尝试(共 3 次)",
+      "failTitle": "活体检测未通过",
+      "failDesc": "已连续三次未通过，每一次的原因当时都告诉过您。",
+      "nowTitle": "接下来会怎样",
+      "nowDesc": "您可以把申请的其余部分填完并提交 —— 这一项不会拦住您。我们的团队会在审核时一并查看。",
+      "allTried": "自动检测的方式都已试过，接下来由我们的团队接手。",
+      "ready": "可以再试一次"
+    },
+    "vendor": {
+      "secure": "安全活体检测",
+      "failTitle": "验证未通过",
+      "attempt": "第 {{n}} 次尝试(共 3 次)",
+      "passTitle": "验证完成",
+      "passDesc": "正在带您回到申请…",
+      "hold": "保持不动…",
+      "position": "把脸放进取景框",
+      "follow": "按屏幕上的提示操作。",
+      "camera": "系统询问时请允许使用摄像头，按提示做几个简单动作。"
+    },
+    "demo": {
+      "title": "演示控制 · 不是产品界面",
+      "qc": {
+        "side": "下次上传:面不对",
+        "cut": "下次上传:被裁切",
+        "blur": "下次上传:模糊",
+        "glare": "下次上传:反光"
+      },
+      "govDenied": "模拟客户拒绝授权",
+      "govTimeout": "模拟超时 / 不可用",
+      "lvPass": "模拟通过",
+      "lvFail": "模拟失败"
+    }
+  }
+}

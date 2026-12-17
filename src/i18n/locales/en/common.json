@@ -1,0 +1,36 @@
+{
+  "common": {
+    "apply": "Apply",
+    "backTo": "Back to {{label}}",
+    "clear": "Clear",
+    "close": "Close",
+    "copied": "Copied",
+    "copy": "Copy",
+    "copyFailed": "Couldn't copy — please select the text and copy manually.",
+    "dateInput": {
+      "placeholder": "DD/MM/YYYY",
+      "openCalendar": "Pick from calendar"
+    },
+    "filePicker": {
+      "promptMulti": "Drop files here or click to browse",
+      "remove": "Remove {{name}}"
+    },
+    "fileUpload": {
+      "failed": "Failed",
+      "hint": "PDF or image, max {{max}}MB, up to {{count}} files",
+      "uploading": "Uploading..."
+    },
+    "goBack": "Go back",
+    "home": "Home",
+    "imageViewer": {
+      "prev": "Previous image",
+      "next": "Next image",
+      "counter": "{{current}} / {{total}}"
+    },
+    "loadFailed": "Failed to load",
+    "loading": "Loading",
+    "remove": "Remove",
+    "retry": "Retry",
+    "select": "Select"
+  }
+}

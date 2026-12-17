@@ -1,0 +1,50 @@
+{
+  "agentx": {
+    "pane": {
+      "title": "AgentX",
+      "open": "Open AgentX",
+      "close": "Close",
+      "ask": "Ask AgentX"
+    },
+    "chat": {
+      "emptyTitle": "How Can I Help Today?",
+      "emptyHint": "Ask me anything about your application as you go.",
+      "placeholder": "Reply to AgentX…",
+      "send": "Send",
+      "thinking": "AgentX is working…"
+    },
+    "demo": {
+      "fallback": "This is a demo — AgentX isn't connected yet, so I can only answer the suggested questions."
+    },
+    "call": {
+      "start": "Call AgentX",
+      "greeting": "Hi, I'm AgentX. Ask me anything about this step.",
+      "fallback": "That one I can't answer in this demo — ask me one of the suggested questions for this step.",
+      "ended": "Call ended · {{dur}}",
+      "endedTyping": "Switched to typing · {{dur}}",
+      "end": "End call",
+      "mute": "Mute",
+      "unmute": "Unmute",
+      "muted": "Muted",
+      "type": "Type instead",
+      "minimize": "Keep talking while you look at the form",
+      "expand": "Open the call",
+      "cantHear": "This browser can't listen here, so AgentX only speaks. Tap the keyboard to type instead.",
+      "mode": {
+        "idle": "",
+        "connect": "Connecting",
+        "speak": "Speaking",
+        "listen": "Listening",
+        "think": "One moment",
+        "online": "On the line"
+      }
+    },
+    "attach": {
+      "add": "Attach a file",
+      "remove": "Remove {{name}}",
+      "limit": "Up to {{count}} files",
+      "received_one": "Got it — {{names}}. In this demo I can't file it for you yet; upload it in the matching box on the page.",
+      "received_other": "Got {{count}} files — {{names}}. In this demo I can't file them for you yet; upload them in the matching boxes on the page."
+    }
+  }
+}

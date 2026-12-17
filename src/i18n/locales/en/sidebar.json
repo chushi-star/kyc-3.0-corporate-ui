@@ -1,0 +1,11 @@
+{
+  "sidebar": {
+    "menu": {
+      "language": "Language",
+      "theme": "Theme",
+      "themeDark": "Dark",
+      "themeLight": "Light",
+      "themeSystem": "System"
+    }
+  }
+}

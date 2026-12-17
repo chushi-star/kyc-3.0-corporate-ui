@@ -1,0 +1,39 @@
+{
+  "demo": {
+    "open": "Demo controls",
+    "title": "Demo controls",
+    "subtitle": "Corporate KYC · web",
+    "scenarios": "Scenarios",
+    "pages": "Pages",
+    "review": "Review progress (RFI and EDD both go through additional information)",
+    "addService": "Additional services review (after approval)",
+    "reset": "Reset",
+    "preset": {
+      "fresh": { "t": "New application", "d": "Start from the landing page" },
+      "submittedHigh": { "t": "Submitted · CRRM high risk", "d": "Status: risk result → EDD → account opened" },
+      "fi": { "t": "Financial institution · unlisted", "d": "A2.2.1 + A4 FI checklist + DPT" },
+      "listed": { "t": "Listed", "d": "A2.3.1 · HKEX · token wealth" },
+      "b2b": { "t": "B2B import / export", "d": "A4.2.2 · V02 industry questionnaire" }
+    },
+    "page": {
+      "home": "Landing page",
+      "basics": "About your company",
+      "reject": "Not eligible",
+      "services": "Products & services",
+      "identity": "· Identity verification",
+      "confirm": "· Confirm details",
+      "face": "· Liveness check",
+      "review": "Review & submit",
+      "submitted": "Submitted",
+      "status": "Review status",
+      "rfi": "Additional information",
+      "addsvc": "Additional services"
+    },
+    "rev": { "review": "Under review", "rfi": "More info needed", "edd": "More info needed · EDD", "ok": "Approved · account opened", "rej": "Rejected" },
+    "submittedElsewhere": "Customer submitted elsewhere",
+    "submittedElsewhereToast": "Submitted elsewhere · this request is no longer shown",
+    "addReviewing": "Under review",
+    "addApprove": "Approve",
+    "notEligibleDemo": "You must be 18 or older to open an account."
+  }
+}

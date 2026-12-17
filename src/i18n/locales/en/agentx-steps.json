@@ -1,0 +1,344 @@
+{
+  "agentxSteps": {
+    "home": {
+      "intro": "Hi, I’m AgentX. I’m here to help you get your account verified — ask me anything as you go.",
+      "qa": {
+        "0": {
+          "q": "How long does this take?",
+          "a": "About 10–15 minutes if you have your documents ready. You can stop and come back — everything saves as you go."
+        },
+        "1": {
+          "q": "What will I need?",
+          "a": "It depends on where you live and which services you pick. Once you’ve chosen your services I’ll list exactly what you need."
+        }
+      }
+    },
+    "basics": {
+      "intro": "Tell me where the company is incorporated and what it does. If it’s listed, give me the exchange and ticker — I’ll pull the public filings and fill in what I can.",
+      "qa": {
+        "0": {
+          "q": "What is \"principal place of business\"?",
+          "a": "Where the company actually operates day to day. It can differ from where it’s incorporated — if it does, say so, that’s normal."
+        },
+        "1": {
+          "q": "Why do you ask if we’re listed?",
+          "a": "For a listed company we can take the company details, directors and major shareholders straight from the exchange filings, so there’s far less to upload."
+        }
+      }
+    },
+    "services": {
+      "intro": "Pick the services the company needs. One thing to know first: adding anything beyond the basic service means every UBO and authorised signatory must also provide proof of address.",
+      "qa": {
+        "0": {
+          "q": "What does adding a service change?",
+          "a": "Every UBO and authorised signatory then has to provide proof of address as well. That is usually the largest extra step."
+        },
+        "1": {
+          "q": "Can we add services later?",
+          "a": "Yes, from account settings after approval. It goes through a short review."
+        }
+      }
+    },
+    "task_company": {
+      "intro": "Company details. If it’s listed I’ll pull the public filings now; otherwise send me the Certificate of Incorporation and I’ll read it in for you to confirm.",
+      "qa": {
+        "0": {
+          "q": "Where do these details come from?",
+          "a": "For a listed company, the exchange filings. Otherwise from your Certificate of Incorporation, or you can type them in."
+        },
+        "1": {
+          "q": "The filings don’t show our company",
+          "a": "That happens — it isn’t a failure. Upload the Certificate of Incorporation instead, or enter the details by hand."
+        },
+        "2": {
+          "q": "Can I send you the certificate here?",
+          "a": "Yes — use the + next to the message box. I’ll read it and fill in what it covers."
+        }
+      }
+    },
+    "task_docs": {
+      "intro": "For each item, any one of the documents listed is enough. Send them all through the + and I’ll file each one — a single file often covers several items.",
+      "qa": {
+        "0": {
+          "q": "Why \"any one\" document?",
+          "a": "For each item, the first available document in the list is enough. Your Certificate of Incorporation often covers several items at once."
+        },
+        "1": {
+          "q": "Can this file cover more than one item?",
+          "a": "Often yes. Send it and I’ll tell you exactly which items it satisfies."
+        },
+        "2": {
+          "q": "What file formats work?",
+          "a": "PDF, JPG or PNG up to 10 MB each. Multi-page PDFs are fine."
+        }
+      }
+    },
+    "task_people": {
+      "intro": "List the UBOs, directors and authorised signatories. Tell me who you have and I’ll say which of them needs what — send their documents here and I’ll file them to the right person.",
+      "qa": {
+        "0": {
+          "q": "Who counts as a UBO?",
+          "a": "An individual who ultimately owns or controls 25% or more. If none can be identified, you declare the Ultimate Effective Controllers instead."
+        },
+        "1": {
+          "q": "Who do I need to list, and what for each?",
+          "a": "I’ll go through it for your case — it depends on the structure and on which services you picked."
+        },
+        "2": {
+          "q": "Do all directors need to verify?",
+          "a": "No. ID is needed for at least one director. You upload the documents for UBOs and authorised signatories yourself."
+        }
+      }
+    },
+    "task_identity": {
+      "intro": "Choose how you want to verify. If Singpass or iAM Smart is on the list, that’s the quickest route — nothing to type and no proof of address needed.",
+      "qa": {
+        "0": {
+          "q": "Which documents are accepted?",
+          "a": "Singpass for Singapore residents, iAM Smart for Hong Kong residents; otherwise a passport. A national ID card is accepted only from a set list of countries. Either must be valid for at least 6 more months."
+        },
+        "1": {
+          "q": "My ID isn’t with me right now",
+          "a": "You can fill everything in by hand and upload the ID before you submit. I’ll flag it so it isn’t forgotten."
+        },
+        "2": {
+          "q": "Is my data safe?",
+          "a": "Images are encrypted in transit and at rest, and used only to verify your identity."
+        }
+      }
+    },
+    "task_identity_govfail": {
+      "intro": "We didn’t get a response. It happens — you can try again, or use another method that is open to you.",
+      "qa": {
+        "0": {
+          "q": "What went wrong?",
+          "a": "The authorisation didn’t complete. It’s usually a timeout on the government service, not anything you did."
+        },
+        "1": {
+          "q": "What else can I use?",
+          "a": "Whatever your country of residence allows — usually a passport, and in some countries a national ID card. I’ll list your options."
+        }
+      }
+    },
+    "task_identity_confirm": {
+      "intro": "These came off your ID. Check them against the document — anything you change here replaces what was read.",
+      "qa": {
+        "0": {
+          "q": "Something was read wrongly",
+          "a": "Just correct it here. What you type replaces what was read from the document."
+        },
+        "1": {
+          "q": "Why is my name spelled like that?",
+          "a": "It is copied exactly from the document. If the document itself is right, leave it as it is."
+        }
+      }
+    },
+    "task_identity_face": {
+      "intro": "",
+      "qa": {
+        "0": {
+          "q": "Why do I have to do this?",
+          "a": "It confirms the person holding the ID is the person applying. It takes a few seconds."
+        },
+        "1": {
+          "q": "It keeps failing",
+          "a": "After three failed attempts you can switch to another provider, or leave it and finish the rest of the application first."
+        }
+      }
+    },
+    "task_business": {
+      "intro": "What the company does, how much moves through it, and where that money comes from. These are the company’s own declarations.",
+      "qa": {
+        "0": {
+          "q": "Why do you ask about turnover?",
+          "a": "It tells us what normal looks like for this company, so ordinary activity isn’t questioned later."
+        },
+        "1": {
+          "q": "What if the figures are estimates?",
+          "a": "Give your best honest estimate. It isn’t a limit and it can be updated."
+        }
+      }
+    },
+    "task_indck": {
+      "intro": "This questionnaire comes from your industry. Ask me about any of the wording.",
+      "qa": {
+        "0": {
+          "q": "Why are we getting this?",
+          "a": "It’s triggered by the industry you selected. Different industries get different questions."
+        },
+        "1": {
+          "q": "Can you explain a question?",
+          "a": "Yes — I can read it back and explain the wording. I can’t answer it for you."
+        }
+      }
+    },
+    "task_service": {
+      "intro": "These come from the services you picked. Tell me which one you want to start with.",
+      "qa": {
+        "0": {
+          "q": "What is the Risk Awareness Assessment?",
+          "a": "Seven questions on the key risks of digital assets, one at a time. Pick a wrong option and it just shakes — you stay on that question until it is right."
+        },
+        "1": {
+          "q": "What is an Accredited Investor?",
+          "a": "A regulatory status based on your assets or income. It’s required for wealth services, and each route needs its own evidence."
+        },
+        "2": {
+          "q": "What proof does each route need?",
+          "a": "Net assets, financial assets or income — each has its own document. Tell me which route you’re on and I’ll list what satisfies it."
+        }
+      }
+    },
+    "task_service_raq": {
+      "intro": "Seven questions, one at a time. Pick a wrong option and it just shakes — you stay on that question until it is right.",
+      "qa": {
+        "0": {
+          "q": "What happens if I pick the wrong one?",
+          "a": "The option just shakes and you stay on the question. Nothing is scored against you, and nothing is recorded."
+        },
+        "1": {
+          "q": "Can you explain the question?",
+          "a": "I can read it back and explain the terms in it — I can’t tell you which option is correct."
+        }
+      }
+    },
+    "task_service_inv": {
+      "intro": "Pick the route you qualify under, then upload what proves it. Ask me what each route accepts.",
+      "qa": {
+        "0": {
+          "q": "What counts as proof?",
+          "a": "It depends on the route: net assets, financial assets or income each take different documents. Tell me which and I’ll list them."
+        },
+        "1": {
+          "q": "Do I have to be accredited?",
+          "a": "Only for wealth services. If you remove those services, this step is no longer needed."
+        }
+      }
+    },
+    "task_partner": {
+      "intro": "Details of the channel partner this application came through.",
+      "qa": {
+        "0": {
+          "q": "What is this for?",
+          "a": "It records which partner introduced the account. It doesn’t change what you need to provide."
+        }
+      }
+    },
+    "task_tax": {
+      "intro": "The company’s tax residence and tax number. If the company has none, there’s a box for that and you’ll need to say why.",
+      "qa": {
+        "0": {
+          "q": "What if the company has no tax residency?",
+          "a": "Tick the box and give the reason. It’s a declaration the company makes."
+        },
+        "1": {
+          "q": "Is the company a US person?",
+          "a": "It’s a defined term — I’ll explain what it covers, but whether it applies is for the company to declare."
+        }
+      }
+    },
+    "task_declare": {
+      "intro": "These are the agreements for the services you asked for. Open each one, read it, then agree.",
+      "qa": {
+        "0": {
+          "q": "Do I have to agree to all of them?",
+          "a": "To use the products, yes — each one covers a service you asked for. Open it, read it through, then tap I agree."
+        },
+        "1": {
+          "q": "Can I get a copy?",
+          "a": "Yes. We email you a copy of each agreement once your application is approved."
+        },
+        "2": {
+          "q": "Why am I agreeing before I submit?",
+          "a": "So there is nothing left to do once you are approved. An agreement only takes effect if that service is approved, and none of them obliges you to trade."
+        },
+        "3": {
+          "q": "What if a service is not approved?",
+          "a": "That agreement simply never takes effect. Your status page shows which services are active."
+        }
+      }
+    },
+    "review": {
+      "intro": "Before you submit, I’ll check the whole application once. Hard rules have to be fixed; the rest are suggestions.",
+      "qa": {
+        "0": {
+          "q": "Why can’t I submit?",
+          "a": "One thing has failed a hard rule. I’ll tell you which one and what to change — hard rules are the only things that block submission."
+        },
+        "1": {
+          "q": "Can I ignore this one?",
+          "a": "If it’s flagged as a suggestion, yes. It gets recorded either way and it doesn’t block you."
+        },
+        "2": {
+          "q": "Run the checks again",
+          "a": "I’ll go through everything now and show you what I find."
+        }
+      }
+    },
+    "submitted": {
+      "intro": "That’s submitted. I’ll stay here — ask me anything about what happens next.",
+      "qa": {
+        "0": {
+          "q": "How long will the review take?",
+          "a": "Most applications are reviewed within 1–2 business days. You’ll get an email when the status changes."
+        },
+        "1": {
+          "q": "Can I still change something?",
+          "a": "Not on a submitted application. If we need anything more, it comes back to you as a request for information."
+        }
+      }
+    },
+    "status": {
+      "intro": "Your application is with the review team. I can tell you where it is and what any outstanding request needs.",
+      "qa": {
+        "0": {
+          "q": "Why do you need more from me?",
+          "a": "The review team asked for specific items — they’re listed on this page. I can explain what each one is asking for."
+        },
+        "1": {
+          "q": "How long does the review take?",
+          "a": "Usually 1–2 business days. If we ask for more information, the time starts again from your reply."
+        }
+      }
+    },
+    "rfi": {
+      "intro": "This is what the review team has asked for. Send me the files here if that’s easier — I’ll put each one where it belongs and tell you if anything looks short.",
+      "qa": {
+        "0": {
+          "q": "What exactly do they want?",
+          "a": "Each item says what it needs. Tell me which one you’re unsure about and I’ll list exactly what would satisfy it."
+        },
+        "1": {
+          "q": "Can I send you the file instead of uploading it?",
+          "a": "Yes — use the + next to the message box. I’ll file it against the right item and read it back to you."
+        }
+      }
+    },
+    "reject": {
+      "intro": "",
+      "qa": {
+        "0": {
+          "q": "Why was this turned down?",
+          "a": "The reason is shown above. It comes from a fixed rule, not from a judgement I make."
+        },
+        "1": {
+          "q": "Can I apply again?",
+          "a": "If something was entered wrongly, correct it and the check runs again. If the rule still applies, email support@alphaladder.com."
+        }
+      }
+    },
+    "addsvc": {
+      "intro": "Each service can add its own requirement. Tell me which one you’re considering and I’ll say what it would add before you decide.",
+      "qa": {
+        "0": {
+          "q": "What will this add?",
+          "a": "Wealth services add an Accredited Investor declaration; crypto services add the Risk Awareness Assessment. I’ll be specific once you pick."
+        },
+        "1": {
+          "q": "How long does it take to be approved?",
+          "a": "The added service goes through a short review — usually 1–2 business days. Your existing account keeps working."
+        }
+      }
+    }
+  }
+}

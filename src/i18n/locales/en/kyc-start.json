@@ -1,0 +1,39 @@
+{
+  "kycStart": {
+    "land": {
+      "title": "Corporate account application",
+      "intro": "MetaComp invited you to complete the onboarding for <b>{{company}}</b>. Your progress is saved as you go. This link stays active on this browser — to use another device, go back and scan the QR code.",
+      "yourCompany": "your company",
+      "timeTitle": "About 15 minutes",
+      "timeDesc": "Company details, people, business profile and tax residence.",
+      "docsTitle": "Have your documents ready",
+      "docsDesc": "One accepted document for each item below — a single document can cover more than one:",
+      "peopleTitle": "You'll upload documents for your UBOs, directors and signatories",
+      "peopleDesc": "They don't need to be with you — just have a copy of their ID ready.",
+      "start": "Start application",
+      "continue": "Continue application",
+      "viewStatus": "View application status",
+      "foot": "This link is for {{company}} and expires in {{expiry}}.",
+      "expiry": "7 days"
+    },
+    "basics": {
+      "title": "About your company",
+      "coi": "Country of incorporation",
+      "ppb": "Principal place of business",
+      "industry": "Industry",
+      "industryL2": "Industry L2",
+      "industryL2First": "Select an industry first",
+      "industryOther": "Please specify",
+      "industryOtherPh": "Describe what the company does and who its customers are",
+      "listed": "Are you a ListCo?",
+      "exchange": "Stock exchange",
+      "ticker": "Ticker symbol",
+      "tickerPh": "e.g. D05"
+    },
+    "services": {
+      "title": "Which services do you want to use?",
+      "hkBanner": "Adding any service beyond the basic one also means every UBO and signatory must provide proof of address.",
+      "included": "Included"
+    }
+  }
+}

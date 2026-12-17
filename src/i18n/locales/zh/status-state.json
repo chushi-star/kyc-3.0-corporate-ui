@@ -1,0 +1,24 @@
+{
+  "statusState": {
+    "empty": {
+      "title": "暂无数据",
+      "description": "这里还没有可显示的内容。"
+    },
+    "no-results": {
+      "title": "未找到结果",
+      "description": "请尝试调整搜索或筛选条件。"
+    },
+    "error": {
+      "title": "出错了",
+      "description": "数据加载失败。"
+    },
+    "timeout": {
+      "title": "请求超时",
+      "description": "服务器响应时间过长。"
+    },
+    "forbidden": {
+      "title": "无权访问",
+      "description": "您没有权限查看该页面，如需访问请联系管理员。"
+    }
+  }
+}

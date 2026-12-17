@@ -1,0 +1,25 @@
+shellEmulator: true
+
+trustPolicy: no-downgrade
+trustPolicyExclude:
+  - semver@6.3.1
+
+allowBuilds:
+  '@parcel/watcher': true
+  core-js: false
+  esbuild: true
+
+saveExact: true
+
+# 不自动安装 peer(含可选 peer):缺了必需的 peer 时 pnpm 会提示,按提示显式加进 package.json。
+# 开着的话,用不到的可选 peer(如 vitest 的 msw)也会被装进来。
+autoInstallPeers: false
+
+# @eslint-react/* 精确锁 zod 4.4.3(CVE-2023-54404,修于 4.6.6);统一到直接依赖同版,trivy 扫 lockfile 才不报
+overrides:
+  zod: 4.6.7
+
+peerDependencyRules:
+  ignoreMissing:
+    # @antfu/eslint-config 的 Vue 处理器要它;本项目没有 .vue 文件,该处理器不会运行
+    - '@vue/compiler-sfc'

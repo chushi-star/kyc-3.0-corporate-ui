@@ -1,0 +1,24 @@
+{
+  "statusState": {
+    "empty": {
+      "title": "No Data",
+      "description": "There is nothing to display yet."
+    },
+    "no-results": {
+      "title": "No Results Found",
+      "description": "Try adjusting your search or filters."
+    },
+    "error": {
+      "title": "Something went wrong",
+      "description": "An error occurred while loading data."
+    },
+    "timeout": {
+      "title": "Request Timed Out",
+      "description": "The server took too long to respond."
+    },
+    "forbidden": {
+      "title": "Access Restricted",
+      "description": "You don't have permission to view this page. Contact your administrator if you need access."
+    }
+  }
+}

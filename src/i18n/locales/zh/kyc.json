@@ -1,0 +1,171 @@
+{
+  "kyc": {
+    "common": {
+      "continue": "继续",
+      "saveAndContinue": "保存并继续",
+      "back": "返回",
+      "required": "必填",
+      "selectOne": "请选择一项",
+      "selectAtLeastOne": "请至少选择一项",
+      "selectUpTo": "最多选择 {{max}} 项",
+      "completeHighlighted": "请补齐高亮的字段",
+      "saved": "已保存",
+      "viewOnly": "已提交的申请仅可查看",
+      "progressSaved": "进度已保存",
+      "yes": "是",
+      "no": "否",
+      "edit": "修改",
+      "remove": "移除",
+      "cancel": "取消",
+      "confirm": "确认",
+      "close": "关闭",
+      "optional": "选填",
+      "minutes": "{{count}} 分钟",
+      "uploadHint": "PDF、JPG 或 PNG · 不超过 10 MB",
+      "secureLink": "安全申请链接",
+      "secureLinkRef": "安全申请链接 · {{ref}}",
+      "selectDate": "选择日期"
+    },
+    "step": {
+      "basics": {
+        "title": "公司概况",
+        "desc": "国家 / 地区、行业与上市状态"
+      },
+      "services": {
+        "title": "产品与服务",
+        "desc": "您希望这个账户做什么"
+      },
+      "company": {
+        "title": "公司信息",
+        "descListed": "通过股票代码从 {{exchange}} 披露文件获取",
+        "descSg": "Corppass、注册证书或手动填写",
+        "desc": "注册证书或手动填写"
+      },
+      "docs": {
+        "title": "公司文件",
+        "desc": "股权、董事、状态与业务性质"
+      },
+      "people": {
+        "title": "最终受益人、董事与签字人",
+        "titleListed": "董事与授权签署人",
+        "descListed": "董事名单由交易所披露预填",
+        "desc": ""
+      },
+      "business": {
+        "title": "业务画像",
+        "desc": "开户目的、营业额与资金来源"
+      },
+      "indck": {
+        "title": "行业问卷",
+        "desc": ""
+      },
+      "service": {
+        "title": "服务所需材料",
+        "descBoth": "风险评估与投资者声明",
+        "descRaq": "风险认知评估",
+        "descInv": "合格投资者认证 · 选填",
+        "desc": "您所选服务需要补充的信息"
+      },
+      "partner": {
+        "title": "渠道合作伙伴",
+        "desc": ""
+      },
+      "tax": {
+        "title": "税务居住地",
+        "desc": ""
+      },
+      "declare": {
+        "title": "协议签署",
+        "desc": "读完并同意，就可以提交"
+      },
+      "review": {
+        "title": "检查并提交",
+        "desc": "全部核对一遍，然后提交"
+      }
+    },
+    "checklist": {
+      "open": "您的清单",
+      "title": "您的清单",
+      "done": "已完成 {{done}} / {{total}}",
+      "ready": "可以提交了",
+      "left": "大约还需 {{count}} 分钟",
+      "mix": "{{standard}} 项标准步骤",
+      "mixAddon": "{{standard}} 项标准步骤 + {{addon}} 项来自所选服务",
+      "before": "开始之前",
+      "list": "您的清单",
+      "finish": "收尾",
+      "here": "当前这一步",
+      "prefilled": "已预填 —— 核对一下就行",
+      "addon": "来自所选服务"
+    },
+    "slot": {
+      "coi": {
+        "name": "注册证书",
+        "sub": "日期、地点、类型、注册编号、法定名称、地址"
+      },
+      "incum": {
+        "name": "在职证明书",
+        "sub": "出具日期在 3 个月内 · 载明上市母公司为股东"
+      },
+      "shreg": {
+        "name": "股东名册",
+        "sub": "载明上市母公司持股 50% 及以上"
+      },
+      "own": {
+        "name": "股权（最终受益人）",
+        "sub": ""
+      },
+      "dir": {
+        "name": "董事会",
+        "sub": ""
+      },
+      "nature": {
+        "name": "业务性质",
+        "sub": ""
+      },
+      "uec": {
+        "name": "UEC 申报表",
+        "sub": ""
+      }
+    },
+    "loss": {
+      "intro": "这次修改会清掉您已经提供的：",
+      "hint": "我们会带您回去重做这几步，其余已填的内容不受影响。",
+      "confirm": "仍然修改",
+      "cancel": "保持不变",
+      "title": {
+        "coi": "要改注册国家 / 地区吗？",
+        "listed": "要改上市状态吗？",
+        "listcoParent": "要改所有权声明吗？",
+        "noUbo": "要改所有权声明吗？"
+      },
+      "svcTitle": "要删除这项服务吗？",
+      "svcIntro": "删除 <b>{{name}}</b> 会一并清掉您为它提供的内容：",
+      "svcHint": "之后再加回这项服务，需要重新提供这些内容。",
+      "svcConfirm": "仍然删除",
+      "svcCancel": "保留",
+      "svcRemoved": "已删除 {{name}}",
+      "item": {
+        "services": "您已选的服务（{{names}}）",
+        "raqAnswers": "您的风险认知评估作答",
+        "investorDeclaration": "您的投资者身份声明",
+        "companyDetails": "您已确认的公司信息（{{name}}）",
+        "people": "您添加到人员名单里的所有人（{{count}} 位）",
+        "ubos": "您申报的 UBO 及其文件（{{names}}）",
+        "uecs": "您申报的 UEC 及其文件（{{names}}）"
+      }
+    },
+    "agr": {
+      "client": "客户协议 · {{hub}}",
+      "dpt": "数字支付代币服务协议",
+      "partner": "渠道合作伙伴协议"
+    },
+    "page": {
+      "home": "申请首页",
+      "status": "申请状态",
+      "addsvc": "追加服务",
+      "identity": "身份验证",
+      "face": "活体检测"
+    }
+  }
+}

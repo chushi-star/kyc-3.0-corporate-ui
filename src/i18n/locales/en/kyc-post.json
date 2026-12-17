@@ -1,0 +1,196 @@
+{
+  "kycPost": {
+    "support": {
+      "title": "Contact support",
+      "toast": "Opening email to {{email}}"
+    },
+    "review": {
+      "subtitle": "Click Edit to fix anything before you submit.",
+      "coi": "Country of incorporation",
+      "products": "Products & services",
+      "channelPartner": "Channel Partner",
+      "trueInfo": "The information I provided is true and complete",
+      "trueInfoErr": "Confirm this before you submit",
+      "submit": "Submit application",
+      "completeAll": "Complete all steps first",
+      "confirmTrue": "Confirm your details are true and complete"
+    },
+    "sum": {
+      "fullName": "Full legal name",
+      "regNo": "Registration number",
+      "coType": "Company type",
+      "incDate": "Date of incorporation",
+      "incCountry": "Place of incorporation",
+      "regCity": "Registered address · City",
+      "regLine": "Registered address · Address Line {{n}}",
+      "website": "Website",
+      "registryExtract": "Registry extract",
+      "uploaded": "Uploaded",
+      "personYou": "{{name}} (You)",
+      "personValue": "{{status}} · {{docs}}",
+      "listedOnly": "Listed only",
+      "verified": "Verified",
+      "docsNeeded": "Documents needed",
+      "byLink": "Provided on their link",
+      "passed": "Passed",
+      "sigContact": "Authorised signatory · email & phone",
+      "companyContact": "Company contact",
+      "sameAsSig": "Same as the authorised signatory",
+      "purpose": "Purpose of account opening",
+      "purposeOther": "Please specify",
+      "turnover": "Expected annual turnover",
+      "ppb": "Principal place of business",
+      "topJur": "Top 3 jurisdictions of customer base",
+      "tradeAmt": "Expected trading volume / month",
+      "tradeFreq": "Expected trading frequency / month",
+      "sof": "Declaration of source of funds",
+      "sofAmt": "Total amount from these sources",
+      "usd": "USD {{amount}}",
+      "questionnaire": "Questionnaire",
+      "date": "Date",
+      "onSubmission": "On submission",
+      "comingSoon": "Coming soon",
+      "partnerType": "Partner type",
+      "partnerClients": "Who are your clients?",
+      "partnerReach": "Expected clients in 12 months",
+      "partnerJur": "Markets you serve",
+      "taxRes": "Tax residence or jurisdiction",
+      "tin": "TIN",
+      "usPerson": "US person",
+      "none": "None",
+      "usYes": "Yes · W-9",
+      "usNo": "No",
+      "usNoW8": "No · W-8BEN-E",
+      "raq": "Risk Awareness Assessment",
+      "notFinished": "Not finished",
+      "accredited": "Accredited investor",
+      "notApplying": "Not applying · retail products only",
+      "agreed": "Agreed"
+    },
+    "submitted": {
+      "title": "Application submitted",
+      "notify": "We'll notify you as soon as it's reviewed.",
+      "usually": "Usually within 1–2 business days.",
+      "ref": "Reference",
+      "at": "Submitted",
+      "track": "Track status",
+      "home": "Back to home"
+    },
+    "status": {
+      "title": "Verification status",
+      "verified": "You're verified",
+      "ready": "Your account is ready to use.",
+      "active": "Active",
+      "notAvailable": "Not available",
+      "inReview": "In review",
+      "eta": "Usually 1–2 business days",
+      "notOfferedHint": "Contact support if you have questions about a service that isn't available.",
+      "addMore": "Add more services",
+      "addAsk": "Need additional services?",
+      "addAskDesc": "You can also add {{names}}.",
+      "notNow": "Not now",
+      "yesAdd": "Yes, add",
+      "rfiNeed": "Our compliance team needs a little more before we can finish your application.",
+      "open": "Open",
+      "rejBanner": "<b>Application not approved.</b> Contact support if you have questions.",
+      "step": {
+        "submitted": "Submitted",
+        "review": "Under review",
+        "agreements": "Agreements in effect",
+        "ready": "Account ready"
+      },
+      "today": "Today",
+      "waiting": "Waiting for your update",
+      "notApproved": "Not approved",
+      "completed": "Completed",
+      "inProgress": "In progress",
+      "rejectedNote": "Based on the information provided, we're unable to open this account.",
+      "hero": {
+        "review": "Under review",
+        "action": "We need a little more from you",
+        "rejected": "Application not approved",
+        "rejectedDesc": "Contact support if you have questions.",
+        "done": "Review complete",
+        "doneDesc": "Your agreements take effect and your account will be ready shortly."
+      }
+    },
+    "rfi": {
+      "title": "Additional information",
+      "doneTitle": "Already completed",
+      "doneDesc": "This request has been submitted. There's nothing left to do here.",
+      "backToStatus": "Back to status",
+      "compliance": "Requested by our compliance team",
+      "answered": "{{n}} of {{m}} answered",
+      "submit": "Submit",
+      "sent": "Sent",
+      "late": {
+        "desc": "You chose to send this after submitting. Your application is already being reviewed — finish this and we can complete it."
+      },
+      "doc": {
+        "title": "Document update",
+        "desc": "One document needs re-sending before we can finish checking your application."
+      },
+      "sow": {
+        "title": "Source of wealth",
+        "desc": "To finish reviewing your application we need to understand where your wealth comes from."
+      },
+      "q": {
+        "rfiDoc": {
+          "q": "Updated document",
+          "d": "The business nature document must show what the company actually does.",
+          "dListed": "Please confirm the email and phone number of your authorised signatory."
+        },
+        "rfi_d1": {
+          "q": "What date was it issued?",
+          "d": "As printed on the document."
+        },
+        "sw_q1": {
+          "q": "Where does your wealth come from?",
+          "d": "Choose everything that applies."
+        },
+        "sw_q2": {
+          "q": "Which of those is the largest?"
+        },
+        "sw_q3": {
+          "q": "Which country was most of it built up in?"
+        },
+        "sw_q4": {
+          "q": "Roughly what total value does that come to? (USD)",
+          "ph": "e.g. 750000"
+        },
+        "sw_q5": {
+          "q": "Tell us briefly how this wealth was built up",
+          "d": "A few sentences is enough — roughly when, and through what activity."
+        },
+        "sw_q6": {
+          "q": "Supporting documents",
+          "d": "Anything that evidences the sources above — payslips, bank or custody statements, a sale contract, a tax notice."
+        },
+        "sw_q7": {
+          "q": "I confirm the information and documents above are true, accurate and complete"
+        }
+      },
+      "opt": {
+        "employmentIncome": "Employment income",
+        "businessOwnershipOrSale": "Business ownership or sale",
+        "investmentIncome": "Investment income",
+        "saleOfPropertyOrOtherAssets": "Sale of property or other assets",
+        "inheritanceOrGift": "Inheritance or gift",
+        "cryptoInvestment": "Crypto investment"
+      },
+      "answerHighlighted": "Please answer the highlighted questions"
+    },
+    "reject": {
+      "title": "We can't open this account",
+      "msg": {
+        "ownership": "Based on the ownership details provided, we’re unable to proceed with this application.",
+        "underage": "You must be 18 or older to open an account.",
+        "other": "Based on the information provided, we’re unable to proceed with this application."
+      },
+      "wrong": "Entered something wrong?",
+      "wrongDesc": "Update your details and try again",
+      "edit": "Edit",
+      "home": "Back to home"
+    }
+  }
+}

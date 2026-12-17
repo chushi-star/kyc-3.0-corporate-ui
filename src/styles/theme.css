@@ -1,0 +1,783 @@
+/* ============================================================================
+   CDS 主题 —— 默认(颜色层)
+   ----------------------------------------------------------------------------
+   提供 CDS 组件消费的全部语义 token 及其映射的原始色板。换掉本文件即可整体换肤;
+   自定义主题**必须**定义下方完整的语义 token 契约(纯约定,无兜底)。
+   不含:布局 token(--header-h/--header-pt)、--logo-fill、graphic/chart 色板、app 专属基础样式,这些在 globals.css。
+   ============================================================================ */
+
+/* ─────────────────────────────────────────
+   Geist —— 自托管可变 woff2(latin + latin-ext)
+   单文件,字重轴 100–900
+───────────────────────────────────────── */
+@font-face {
+  font-family: 'Geist';
+  src: url('/fonts/Geist-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ─────────────────────────────────────────
+   Inter —— 自托管可变 woff2(试用,对比 Geist),按 unicode-range 分 latin / latin-ext 两个子集。
+   保留备用;当前生效字体由下方 --font 决定。
+───────────────────────────────────────── */
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/Inter-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074,
+    U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/Inter-Variable-ext.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* ─────────────────────────────────────────
+   Onest / Hanken Grotesk —— 自托管可变 woff2(试用批次),各分 latin / latin-ext 两个子集。保留备用;当前生效字体由下方 --font 决定。
+───────────────────────────────────────── */
+@font-face {
+  font-family: 'Onest';
+  src: url('/fonts/Onest-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074,
+    U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Onest';
+  src: url('/fonts/Onest-Variable-ext.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Hanken Grotesk';
+  src: url('/fonts/HankenGrotesk-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074,
+    U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Hanken Grotesk';
+  src: url('/fonts/HankenGrotesk-Variable-ext.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* ─────────────────────────────────────────
+   Poppins — self-hosted static woff2(Google Fonts v24)。
+   Poppins 只有静态字重,必须覆盖 400/500/600/700,漏了会被合成伪粗体。
+   原版没有 tnum,文件已由 `scripts/patch-poppins-tnum.py` 补上(金额列靠它对齐);
+   重新从 Google Fonts 下载后必须重跑该脚本,否则对齐静默失效。
+───────────────────────────────────────── */
+@font-face {
+  font-family: 'Poppins';
+  src: url('/fonts/Poppins-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Poppins';
+  src: url('/fonts/Poppins-400-ext.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F,
+    U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Poppins';
+  src: url('/fonts/Poppins-500.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Poppins';
+  src: url('/fonts/Poppins-500-ext.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F,
+    U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Poppins';
+  src: url('/fonts/Poppins-600.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Poppins';
+  src: url('/fonts/Poppins-600-ext.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F,
+    U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Poppins';
+  src: url('/fonts/Poppins-700.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Poppins';
+  src: url('/fonts/Poppins-700-ext.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F,
+    U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* ─────────────────────────────────────────
+   原始色板(单一色阶,与明暗无关),0 最浅、1000 最深。
+   组件里禁止直接引用,一律用下方语义 token。
+───────────────────────────────────────── */
+:root {
+  /* 1. Purple(MDS 主色阶) */
+  --purple-10: #fffbfe;
+  --purple-50: #f6edff;
+  --purple-100: #eaddff;
+  --purple-200: #d0bcff;
+  --purple-300: #b69df8;
+  --purple-400: #9a82db;
+  --purple-500: #7f67be;
+  --purple-600: #6750a4;
+  --purple-700: #4f378b;
+  --purple-800: #381e72;
+  --purple-900: #211050;
+  --purple-950: #180c3e;
+  --purple-990: #0f052d;
+
+  /* 2. Cyan(MDS 辅色阶) */
+  --cyan-10: #f2ffff;
+  --cyan-50: #f3fcfc;
+  --cyan-100: #e3f7f7;
+  --cyan-200: #bcecea;
+  --cyan-300: #93ddda;
+  --cyan-400: #5ecac6;
+  --cyan-500: #379e9a;
+  --cyan-600: #2a7e7b;
+  --cyan-700: #206563;
+  --cyan-800: #184f4d;
+  --cyan-900: #113b3a;
+  --cyan-950: #0d2e2d;
+  --cyan-990: #031e1d;
+
+  /* 3. Neutral(MDS 中性色阶,保留纯 0=#fff / 1000=#000) */
+  --neutral-0: #ffffff;
+  --neutral-10: #fcfcfc;
+  --neutral-50: #f9f9f7;
+  --neutral-100: #ededed;
+  --neutral-200: #d6d6d6;
+  --neutral-300: #b8b8b8;
+  --neutral-400: #969696;
+  --neutral-500: #757575;
+  --neutral-600: #595959;
+  --neutral-700: #454545;
+  --neutral-800: #333333;
+  --neutral-900: #2b2b2b; /* ⚠️ 只在深色档消费(border / fill / item-hover / surface-overlay)。#212121 那版与底色 #1b1b1b 的对比只有 1.12:1 —— 深色下所有描边等于隐形(2026-09-19),提到 1.37:1。 */
+  --neutral-950: #181818;
+  --neutral-990: #1b1b1b;
+  --neutral-1000: #000000;
+
+  /* 4. Blue(info,MDS Conditions/Info) */
+  --blue-0: #f4f8fe;
+  --blue-100: #e6eefd;
+  --blue-200: #c9dafb;
+  --blue-300: #a1bef8;
+  --blue-400: #7aa3f5;
+  --blue-500: #4b82f1;
+  --blue-600: #3c68c1;
+  --blue-700: #2e5096;
+  --blue-800: #213b6f;
+  --blue-900: #172a4f;
+  --blue-1000: #0b172c;
+
+  /* 5. Green(success,MDS Conditions/Success) */
+  --green-0: #f2faf3;
+  --green-100: #e0f4e2;
+  --green-200: #bde8c1;
+  --green-300: #8dd693;
+  --green-400: #5cc565;
+  --green-500: #23b12f;
+  --green-600: #1d8f27;
+  --green-700: #18701f;
+  --green-800: #135518;
+  --green-900: #0f3e13;
+  --green-1000: #0a250c;
+
+  /* 6. Amber(warning,MDS 里叫 Conditions/Error,实为暖黄) */
+  --amber-0: #fffbf3;
+  --amber-100: #fff5e2;
+  --amber-200: #ffeac1;
+  --amber-300: #ffdb93;
+  --amber-400: #ffcc66;
+  --amber-500: #ffba30;
+  --amber-600: #cd9526;
+  --amber-700: #9f741e;
+  --amber-800: #765616;
+  --amber-900: #543d0f;
+  --amber-1000: #302208;
+
+  /* 7. Orange(critical,MDS Conditions/Critical) */
+  --orange-0: #fff7f3;
+  --orange-100: #feede3;
+  --orange-200: #fed8c3;
+  --orange-300: #fcbb97;
+  --orange-400: #fb9e6b;
+  --orange-500: #fa7c37;
+  --orange-600: #c9632c;
+  --orange-700: #9c4d22;
+  --orange-800: #743918;
+  --orange-900: #522811;
+  --orange-1000: #2e1609;
+
+  /* 8. Red(danger,MDS Conditions/Danger) */
+  --red-0: #fef3f3;
+  --red-100: #fee4e4;
+  --red-200: #fcc5c5;
+  --red-300: #fa9a9a;
+  --red-400: #f86f6f;
+  --red-500: #f53d3d;
+  --red-600: #c53131;
+  --red-700: #992525;
+  --red-800: #721b1b;
+  --red-900: #511313;
+  --red-1000: #2e0a0a;
+}
+
+/* PALETTE_PLACEHOLDER */
+
+/* ─────────────────────────────────────────
+   语义 token —— 浅色(默认)
+   `[data-theme='light']`:让一块子树在深色里局部切回浅色(AgentX 开通完成页的输入框替身,水波纹要染成浅色页面的底色)。
+   深色块在后面、同权重,html 上的 data-theme='dark' 照样生效。
+───────────────────────────────────────── */
+:root,
+[data-theme='light'] {
+  /* 表面(层级模型) */
+  --bg: var(--neutral-10);
+  --surface: var(--neutral-10);
+  --surface-overlay: var(--neutral-0);
+  /* 登录页右栏(表单面板)的底,与左栏品牌区拉开。 */
+  --auth-panel-bg: var(--neutral-0);
+  /* 登录页左栏能力卡片的标题:浅色与左栏大标题同色;深色白字(深色 --accent 是浅紫,压在高透卡上发虚)。 */
+  --auth-card-title: var(--accent);
+  /* 能力卡片悬停:边框从上到下渐变(上 = 这个色 → 下 = --border),外加一层阴影。
+     浅色:上用标题色,阴影大而浅;深色:上用白,阴影换成浅紫外发光。 */
+  --auth-card-hover-border: var(--auth-card-title);
+  --auth-card-hover-shadow: 0 12px 40px rgba(56, 30, 114, 0.1);
+  --fill: var(--neutral-100);
+  --fill-hover: var(--neutral-0);
+  --item-hover: var(--neutral-100); /* 侧栏行、导航项 */
+  /* 比 --item-hover 浅一档,给无描边无底色的大块入口用(item-hover 压上去像被选中)。
+     半透明而非实色:这类卡可能落在 --bg 或 --surface-overlay 上,实色总会在一处发浑。 */
+  --item-hover-subtle: color-mix(in oklab, var(--neutral-1000) 4%, transparent);
+  /* 行内控件的 hover 底。半透明而非实色:要同时压在默认底和 --accent-subtle 上都看得出。 */
+  --control-hover: color-mix(in oklab, var(--neutral-1000) 8%, transparent);
+  --surface-glass: rgba(252, 252, 252, 0.85);
+  --surface-disabled: var(--neutral-200);
+
+  /* 描边 */
+  --border: var(--neutral-100);
+  --border-strong: var(--neutral-200);
+  --border-extrastrong: var(--neutral-400);
+
+  /* 文字 */
+  --text: var(--neutral-1000);
+  --description: var(--neutral-800);
+  --muted: var(--neutral-600);
+  /* 500 而非 400:400 对底只有 2.88:1,表头小字读不清;500 为 4.49:1。 */
+  --subtle: var(--neutral-500);
+  --text-disabled: var(--neutral-400);
+  --icon: var(--neutral-500);
+  --text-white: var(--neutral-0);
+
+  /* 强调色(紫) */
+  --accent: var(--purple-800);
+  --accent-hover: var(--purple-600);
+  --accent-secondary: var(--purple-100);
+  --accent-secondary-hover: var(--purple-200);
+  --accent-secondary-border: var(--purple-200);
+  --accent-subtle: var(--purple-50);
+  --accent-text: var(--purple-700);
+
+  /* 头像兜底(无图片)样式:主色→辅色淡渐变 + 主色字 + 中性内阴影;有图片的头像不走这些。 */
+  --avatar-gradient-from: var(--purple-10);
+  --avatar-gradient-to: var(--cyan-10);
+  --avatar-text: var(--purple-600);
+  --shadow-avatar-inset: inset 0 0 8px 0 var(--neutral-200);
+
+  /* 宣传标签(侧栏「New」):深紫 → 蓝渐变 + 白字。不指向 --accent:深色下它翻成浅紫,白字看不清;明暗同值 */
+  --promo-tag-from: var(--purple-700);
+  --promo-tag-to: var(--blue-500);
+  --promo-tag-text: var(--neutral-0);
+
+  /* 强调色底上的文字/图标 */
+  --on-primary: var(--purple-200);
+  --on-secondary: var(--purple-800);
+
+  /* 白标语义扩展 */
+  --overlay-backdrop: rgba(0, 0, 0, 0.45);
+  /* 看大图的全屏黑色遮罩(深浅档一致):图要压在近黑底上才看得清 */
+  --lightbox-backdrop: rgba(0, 0, 0, 0.92);
+
+  /* 状态 —— Success */
+  --success: var(--green-500);
+  /* 压在 --success 实底上的图标:用白(观感优先);白对绿只有 2.84:1,所以只给加粗的图标用,不放正文字 */
+  --on-success: var(--neutral-0);
+  --success-bg: var(--green-100);
+  --success-text: var(--green-700);
+
+  /* 状态 —— Danger */
+  --danger: var(--red-500);
+  --danger-bg: var(--red-100);
+  --danger-text: var(--red-600);
+
+  /* 状态 —— Warning */
+  --warning: var(--amber-500);
+  --warning-bg: var(--amber-100);
+  --warning-text: var(--amber-600);
+
+  /* 状态 —— Info */
+  --info: var(--blue-500);
+  --info-bg: var(--blue-100);
+
+  /* VisionX 风险等级(五档,色值取参考实现;明暗同值 —— 都是高饱和色,两种底上都读得清) */
+  --risk-low: #23b12f;
+  --risk-medium-low: #b1b123;
+  --risk-medium-high: #ffba30;
+  --risk-high: #fa7c37;
+  --risk-severe: #f53d3d;
+
+  /* 状态 —— Primary(品牌强调色作状态) */
+  --primary: var(--purple-700);
+  --primary-bg: var(--purple-100);
+
+  /* 状态 —— Neutral */
+  --neutral: var(--neutral-500);
+  /* 别收到 `--neutral-50`:试过已撤回,50 在 `--bg` 上几乎看不出边界,中性提示读起来像没有底色。 */
+  --neutral-bg: var(--neutral-100);
+
+  /* 阴影 */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.07), 0 1px 3px rgba(0, 0, 0, 0.05);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04);
+  --shadow-overlay: 0 16px 48px rgba(0, 0, 0, 0.12), 0 4px 12px rgba(0, 0, 0, 0.06);
+  /* 手机上浮在底部、不压遮罩的弹窗:阴影往上投,靠它和背后页面分层 */
+  --shadow-sheet: 0 -16px 96px rgba(0, 0, 0, 0.2), 0 -4px 32px rgba(0, 0, 0, 0.06);
+  --shadow-card: 0 0 32px rgba(0, 0, 0, 0.03);
+
+  /* 分类 data-viz(饼图 / 图例),按顺序取不轮换。不用 `--color-chart-1..5` 原样(过浅、过近,校验不过);
+     换色先跑 dataviz `validate_palette.js`。 */
+  --viz-cat-1: var(--graphic-blue-500);
+  --viz-cat-2: var(--graphic-avocado-600);
+  --viz-cat-3: var(--graphic-teal-500);
+  --viz-cat-4: var(--graphic-sunset-500);
+  --viz-cat-5: var(--graphic-mint-600);
+
+  /* 字体 */
+  /* 当前生效字体。切换只改这一行(所有 @font-face 都在文件顶部,已就绪):
+     可选: 'Poppins' | 'Onest' | 'Hanken Grotesk' | 'Geist' | 'Inter' */
+  --font: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  /* 全局字距的唯一入口(0 = 字体原始值)。试过全站收紧已回退:中文可读性变差,
+     且显式 `tracking-*` 处不跟随;数字偏松改用 `.tabular-nums`(自带 -0.03em),别动这里。 */
+  --tracking: 0em;
+}
+
+/* DARK_PLACEHOLDER */
+
+/* ─────────────────────────────────────────
+   语义 token —— 深色
+───────────────────────────────────────── */
+[data-theme='dark'] {
+  /* 表面 */
+  --bg: var(--neutral-990);
+  --surface: var(--neutral-990);
+  /* 浮层取底色与 900 的正中间:用 900 会与 --border、--item-hover 同值(描边与悬停消失),
+     压到 990 又与页面底一样平,卡片 hover 抬升就没了。 */
+  --surface-overlay: color-mix(in oklab, var(--neutral-990), var(--neutral-900));
+  --auth-panel-bg: var(--neutral-1000);
+  --auth-card-title: var(--text);
+  --auth-card-hover-border: var(--neutral-0);
+  --auth-card-hover-shadow: 0 0 32px rgba(208, 188, 255, 0.13);
+  --fill: var(--neutral-900);
+  /* 深色悬停往亮走;用半透明白而非实色,压在页面底和浮层上都只亮一点(实色试过太冲)。 */
+  --fill-hover: color-mix(in oklab, var(--neutral-0) 4%, transparent);
+  --item-hover: var(--neutral-900);
+  --item-hover-subtle: color-mix(in oklab, var(--neutral-0) 6%, transparent);
+  --control-hover: color-mix(in oklab, var(--neutral-0) 12%, transparent);
+  --surface-glass: rgba(27, 27, 27, 0.85);
+  --surface-disabled: var(--neutral-800);
+
+  /* 描边 */
+  --border: var(--neutral-900);
+  --border-strong: var(--neutral-800);
+  --border-extrastrong: var(--neutral-600);
+
+  /* 文字 */
+  --text: var(--neutral-0);
+  --description: var(--neutral-200);
+  --muted: var(--neutral-400);
+  /* 500 而非 600:600 对底只有 2.46:1,表头几乎看不清;500 为 3.74:1。 */
+  --subtle: var(--neutral-500);
+  --text-disabled: var(--neutral-600);
+  --icon: var(--neutral-500);
+  --text-white: var(--neutral-0);
+
+  /* 强调色底上的文字 */
+  --on-primary: var(--purple-800);
+  /* 100 而非 200:secondary 底在深色是 purple-600,200 压上去只有 3.78:1;100 为 5.0:1。 */
+  --on-secondary: var(--purple-100);
+
+  /* 强调色(紫) */
+  --accent: var(--purple-200);
+  --accent-hover: var(--purple-400);
+  /* secondary 必须比 subtle 浓一档、两者一起挪:选中态是 subtle 底 + secondary 描边,同值描边就没了。
+     也别再压暗到接近底色,否则 secondary 按钮、侧栏激活行在深色下隐形。 */
+  --accent-secondary: var(--purple-600);
+  --accent-secondary-hover: var(--purple-500);
+  --accent-secondary-border: var(--purple-500);
+  --accent-subtle: var(--purple-700);
+  /* 200 而非 300:要压在 subtle(purple-700)上 —— 侧栏二级激活、提示条;300 只有 4.07:1,200 为 5.47:1。 */
+  --accent-text: var(--purple-200);
+
+  /* 头像兜底(深色) */
+  /* 头像独立一档,别指回 --accent-secondary(大块纯色上过艳);纯色不渐变、不加内阴影(深底上看不出 / 发脏)。 */
+  --avatar-gradient-from: var(--purple-800);
+  --avatar-gradient-to: var(--purple-800);
+  --avatar-text: var(--purple-100);
+  --shadow-avatar-inset: none;
+
+  /* 宣传标签(深色):与浅色同值,深底上照样跳得出来 */
+  --promo-tag-from: var(--purple-700);
+  --promo-tag-to: var(--blue-500);
+  --promo-tag-text: var(--neutral-0);
+
+  /* 白标语义扩展 */
+  --overlay-backdrop: rgba(0, 0, 0, 0.8);
+  /* 看大图的全屏黑色遮罩(深浅档一致):图要压在近黑底上才看得清 */
+  --lightbox-backdrop: rgba(0, 0, 0, 0.92);
+
+  /* 状态 —— Success */
+  --success: var(--green-500);
+  /* 压在 --success 实底上的图标:用白(观感优先);白对绿只有 2.84:1,所以只给加粗的图标用,不放正文字 */
+  --on-success: var(--neutral-0);
+  --success-bg: var(--green-900);
+  --success-text: var(--green-300);
+
+  /* 状态 —— Danger */
+  --danger: var(--red-500);
+  --danger-bg: var(--red-900);
+  --danger-text: var(--red-400);
+
+  /* 状态 —— Warning */
+  --warning: var(--amber-500);
+  --warning-bg: var(--amber-900);
+  --warning-text: var(--amber-300);
+
+  /* 状态 —— Info */
+  --info: var(--blue-500);
+  --info-bg: var(--blue-900);
+
+  /* VisionX 风险等级(五档,色值取参考实现;明暗同值 —— 都是高饱和色,两种底上都读得清) */
+  --risk-low: #23b12f;
+  --risk-medium-low: #b1b123;
+  --risk-medium-high: #ffba30;
+  --risk-high: #fa7c37;
+  --risk-severe: #f53d3d;
+
+  /* 状态 —— Primary */
+  --primary: var(--purple-300);
+  --primary-bg: var(--purple-900);
+
+  /* 状态 —— Neutral */
+  --neutral: var(--neutral-500);
+  --neutral-bg: var(--neutral-900);
+
+  /* 阴影(深色下更重) */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.28), 0 1px 3px rgba(0, 0, 0, 0.2);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.32), 0 2px 6px rgba(0, 0, 0, 0.22);
+  --shadow-overlay: 0 16px 48px rgba(0, 0, 0, 0.44), 0 4px 12px rgba(0, 0, 0, 0.3);
+  --shadow-sheet: 0 -24px 120px rgba(0, 0, 0, 0.7), 0 -6px 40px rgba(0, 0, 0, 0.3);
+  --shadow-card: 0 0 32px rgba(0, 0, 0, 0.14);
+
+  /* 分类 data-viz —— 深底下 avocado/teal 各压一档进亮度带(teal-600 饱和度 0.097,贴着 0.1 下限)。 */
+  --viz-cat-1: var(--graphic-blue-500);
+  --viz-cat-2: var(--graphic-avocado-700);
+  --viz-cat-3: var(--graphic-teal-600);
+  --viz-cat-4: var(--graphic-sunset-500);
+  --viz-cat-5: var(--graphic-mint-600);
+}
+
+/* ============================================================================
+   shadcn bridge (合并自 shadcn-theme.css)
+   ============================================================================ */
+/* `dark:` 变体走 [data-theme='dark'](同 CDS 约定) */
+@variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+/* ── 字重 ─────────────────────────────────────────────────────────
+   重映射 Tailwind 字重工具类,下移一档:Poppins 只有静态字重且字重轴陡,
+   >500 的非整档值会向上取到完整 700,显得过粗。
+   换回可变字体时恢复 `semibold: 600` + `bold: 640`。 */
+@theme {
+  /* AgentX 卡片的两档宽度,按卡片内容区量(容器查询 `@agentx-md:` / `@agentx-lg:` / `@max-agentx-lg:`)。
+     md:面板 440 起(400 及以下、手机在它下面);lg:只有展开后的对话区。各块的断点只用这两条,
+     要改宽度在这里改。折线纵轴在 JS 里判断,同一条线(trend-chart.tsx 的 AXIS_MIN_WIDTH)。 */
+  --container-agentx-md: 22.5rem;
+  --container-agentx-lg: 36rem;
+  --font-weight-semibold: 500;
+  --font-weight-bold: 600;
+  /* `font-mono` → JetBrains Mono(@font-face 见上);不设则退回系统 ui-monospace。 */
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* `font-serif` → 系统衬线体,只管西文:这几款都不含中文字形,中文落到后面的无衬线(PingFang 等),
+     结尾刻意不写 `serif`,否则中文会退到宋体。 */
+  --font-serif:
+    ui-serif, Georgia, 'Times New Roman', 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+@theme {
+  /* ── 表面 ─────────────────────────────────────────────────────────── */
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+
+  --color-card: var(--surface);
+  --color-card-foreground: var(--text);
+
+  --color-popover: var(--surface-overlay);
+  --color-popover-foreground: var(--text);
+
+  /* ── Primary = 品牌强调色(紫) ─────────────────────────────────── */
+  --color-primary: var(--accent);
+  --color-primary-foreground: var(--on-primary);
+
+  /* ── Secondary = 浅强调填充 ────────────────────────────────────── */
+  --color-secondary: var(--accent-secondary);
+  --color-secondary-foreground: var(--on-secondary);
+
+  /* ── Muted ────────────────────────────────────────────────────────────── */
+  --color-muted: var(--fill);
+  --color-muted-foreground: var(--muted);
+
+  /* ── Accent = 悬停 / 选中底色 ──────────────────────────────────── */
+  --color-accent: var(--accent-subtle);
+  --color-accent-foreground: var(--accent-text);
+
+  /* ── Destructive = danger ─────────────────────────────────────────────── */
+  --color-destructive: var(--danger);
+  --color-destructive-foreground: var(--neutral-0);
+
+  /* ── Border / Input / Ring ────────────────────────────────────────────── */
+  --color-border: var(--border);
+  --color-input: var(--border-strong);
+  --color-ring: var(--accent);
+
+  /* ── Chart(映射到 graphic data-viz 色板) ─────────────────────────── */
+  --color-chart-1: var(--graphic-blue-500);
+  --color-chart-2: var(--graphic-teal-500);
+  --color-chart-3: var(--graphic-mint-500);
+  --color-chart-4: var(--graphic-sunset-500);
+  --color-chart-5: var(--graphic-avocado-500);
+
+  /* ── 圆角:rounded-sm/md/lg 等直接给值(不经 token 中转) ── */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+  --radius-3xl: 24px;
+  --radius-full: 9999px;
+
+  /* shadcn 以 --radius 为自身计算的基准单位 */
+  --radius: 8px;
+}
+
+/* ── 淡入(遮罩) ─────────────── */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.animate-fade-in {
+  animation: fade-in 200ms ease-out;
+}
+
+/* ── 主题圆形揭幕过渡 ─────────────────────────────────────────
+   明暗切换:useUiStore.toggleTheme 用 document.startViewTransition + clip-path 圆包住切换。 */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  z-index: 1;
+}
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* 深 → 浅时把旧(深色)快照缩回光标,而非长出新快照,两个方向圆内都是深色;
+   这要求旧快照在上层,useUiStore.toggleTheme 在过渡期间设置该属性。 */
+:root[data-theme-reveal='shrink']::view-transition-old(root) {
+  z-index: 9999;
+}
+:root[data-theme-reveal='shrink']::view-transition-new(root) {
+  z-index: 1;
+}
+
+/* ============================================================================
+   AgentX(开通流程、首页入口、对话面板)的动画,移植自 auth1.0 portal 的 AgentX demo
+   ============================================================================ */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ── Dot scan (点阵扫光:mask 亮带从框上方整段移到框下方;配 globals.css 的 .dot-scan) ──────── */
+/* mask 图块高 80%,偏移 = (100% - 80%) × p:-200% 时亮带中线压在框顶(打开第一帧就看得到点,与面板滑出同时),
+   500% 时整块在框下方。 */
+@keyframes dot-scan {
+  from {
+    mask-position: 0 -200%;
+  }
+  to {
+    mask-position: 0 500%;
+  }
+}
+
+/* ── Wash flow (brand-wash 的流动版:两团品牌色光晕在放大一倍的画布上缓慢漂移) ──────── */
+@keyframes wash-flow {
+  0%,
+  100% {
+    background-position: 0% 0%;
+  }
+  50% {
+    background-position: 100% 100%;
+  }
+}
+
+/* ── Iris flow (AgentX 四芒星里的炫彩色带持续流过) ──────── */
+@keyframes iris-flow {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 100% 50%;
+  }
+}
+
+@theme {
+  --animate-rise-in: rise-in 0.4s ease-out both;
+  --animate-iris-flow: iris-flow 6s linear infinite;
+  --animate-wash-flow: wash-flow 18s ease-in-out infinite;
+  --animate-dot-scan: dot-scan 2.4s linear both;
+}
+
+/* ============================================================================
+   Graphic / data-viz palette (合并自 globals.css —— data-viz 属设计 token)
+   200–800;由 shadcn 桥的 --color-chart-* 引用。
+   ============================================================================ */
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/fonts/JetBrainsMono-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+:root {
+  --graphic-blue-200: #b8ccf0;
+  --graphic-blue-300: #88abe7;
+  --graphic-blue-400: #5c8de0;
+  --graphic-blue-500: #3270d9;
+  --graphic-blue-600: #1f53ad;
+  --graphic-blue-700: #163e83;
+  --graphic-blue-800: #0e2958;
+
+  --graphic-teal-200: #bbe7ec;
+  --graphic-teal-300: #8ed9e1;
+  --graphic-teal-400: #65ccd7;
+  --graphic-teal-500: #33becc;
+  --graphic-teal-600: #2898a4;
+  --graphic-teal-700: #1d727c;
+  --graphic-teal-800: #134d53;
+
+  --graphic-mint-200: #b8f0dc;
+  --graphic-mint-300: #88e7c6;
+  --graphic-mint-400: #5ce0b2;
+  --graphic-mint-500: #32d99f;
+  --graphic-mint-600: #1fad7b;
+  --graphic-mint-700: #16835d;
+  --graphic-mint-800: #0e583e;
+
+  --graphic-avocado-200: #eaf0b8;
+  --graphic-avocado-300: #dee788;
+  --graphic-avocado-400: #d3e05c;
+  --graphic-avocado-500: #c8d932;
+  --graphic-avocado-600: #9fad1f;
+  --graphic-avocado-700: #788316;
+  --graphic-avocado-800: #50580e;
+
+  --graphic-sunset-200: #f0cbb8;
+  --graphic-sunset-300: #e7a988;
+  --graphic-sunset-400: #e08a5c;
+  --graphic-sunset-500: #d96d32;
+  --graphic-sunset-600: #ad511f;
+  --graphic-sunset-700: #833c16;
+  --graphic-sunset-800: #58280e;
+}

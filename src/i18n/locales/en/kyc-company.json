@@ -1,0 +1,63 @@
+{
+  "kycCompany": {
+    "src": {
+      "verifyWith": "Verify with <b>Corppass</b>",
+      "orUpload": "Or upload a document",
+      "coiDesc": "We'll read the company details from it",
+      "manual": "Don't have it now? Fill in details manually",
+      "another": "Use another method",
+      "manualIntro": "Enter the details as shown on your company registry records.",
+      "chooseFirst": "Choose how to provide company details",
+      "fromCorppass": "From Corppass",
+      "fromCoi": "From Certificate of Incorporation",
+      "coiRead": "Company details read from certificate"
+    },
+    "listed": {
+      "reading": "Reading {{exchange}}: {{ticker}} filings…",
+      "filled": "Auto-filled from {{exchange}} filings · Annual Report 2025"
+    },
+    "company": {
+      "section": "Company",
+      "regNoUen": "Registration number (UEN)",
+      "regNo": "Registration number",
+      "regNoPh": "e.g. 202312345K",
+      "coName": "Full legal name",
+      "coType": "Company type",
+      "coTypePh": "e.g. Private company limited by shares",
+      "incDate": "Date of incorporation",
+      "incCountry": "Place of incorporation",
+      "address": "Registered business address",
+      "city": "City",
+      "cityPh": "City / town",
+      "addrLine1": "Address Line 1",
+      "addrLine2": "Address Line 2",
+      "addrLine3": "Address Line 3",
+      "activity": "Primary activity",
+      "activityHint": "This covers the business nature document, so you don't need to upload one.",
+      "website": "Website",
+      "websitePh": "https://",
+      "websiteHint": "Also counts as proof of business nature"
+    },
+    "express": {
+      "title": "Connecting to Corppass",
+      "desc": "Approve the request in the Singpass app."
+    },
+    "docs": {
+      "uploadAll": "Upload all at once",
+      "sorting": "Sorting your files…",
+      "sorted_one": "{{count}} file sorted automatically",
+      "sorted_other": "{{count}} files sorted automatically",
+      "ready": "{{n}} of {{total}} ready",
+      "done": "Done",
+      "needed": "Needed",
+      "anyOne": "Any one, in order of preference",
+      "registryExtract": "Registry extract",
+      "viaCorppass": "Verified via Corppass",
+      "fromRegistry": "Verified from {{registry}}",
+      "usingAbove": "Using the document above",
+      "uploadAbove": "Upload it once above. It covers this too.",
+      "activityVia": "{{nature}} · Verified via Corppass",
+      "listTitle": "Documents"
+    }
+  }
+}

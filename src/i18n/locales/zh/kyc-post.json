@@ -1,0 +1,196 @@
+{
+  "kycPost": {
+    "support": {
+      "title": "联系客服",
+      "toast": "正在打开发往 {{email}} 的邮件"
+    },
+    "review": {
+      "subtitle": "提交前可以点「修改」回去调整任何内容。",
+      "coi": "注册国家 / 地区",
+      "products": "产品与服务",
+      "channelPartner": "渠道合作伙伴",
+      "trueInfo": "我提供的信息真实、完整",
+      "trueInfoErr": "提交前请先确认这一项",
+      "submit": "提交申请",
+      "completeAll": "请先完成所有步骤",
+      "confirmTrue": "请先确认您填写的信息真实、完整"
+    },
+    "sum": {
+      "fullName": "法定全名",
+      "regNo": "注册编号",
+      "coType": "公司类型",
+      "incDate": "注册成立日期",
+      "incCountry": "注册成立地",
+      "regCity": "注册地址 · 城市",
+      "regLine": "注册地址 · 地址第 {{n}} 行",
+      "website": "网站",
+      "registryExtract": "登记册摘录",
+      "uploaded": "已上传",
+      "personYou": "{{name}}(您)",
+      "personValue": "{{status}} · {{docs}}",
+      "listedOnly": "仅登记",
+      "verified": "已验证",
+      "docsNeeded": "待补文件",
+      "byLink": "已通过其本人链接提供",
+      "passed": "已通过",
+      "sigContact": "授权签署人 · 邮箱与电话",
+      "companyContact": "公司联系人",
+      "sameAsSig": "与授权签字人相同",
+      "purpose": "开户目的",
+      "purposeOther": "请具体说明",
+      "turnover": "预计年营业额",
+      "ppb": "主要营业地",
+      "topJur": "客户群体前三大司法管辖区",
+      "tradeAmt": "预计每月交易量",
+      "tradeFreq": "预计每月交易笔数",
+      "sof": "资金来源声明",
+      "sofAmt": "上述来源合计金额",
+      "usd": "USD {{amount}}",
+      "questionnaire": "问卷",
+      "date": "日期",
+      "onSubmission": "提交时",
+      "comingSoon": "即将开放",
+      "partnerType": "合作类型",
+      "partnerClients": "您的客户是谁？",
+      "partnerReach": "未来 12 个月的预计客户",
+      "partnerJur": "服务的市场",
+      "taxRes": "税务居住地 / 税务管辖区",
+      "tin": "税务识别号(TIN)",
+      "usPerson": "美国税务居民",
+      "none": "无",
+      "usYes": "是 · W-9",
+      "usNo": "否",
+      "usNoW8": "否 · W-8BEN-E",
+      "raq": "风险认知评估",
+      "notFinished": "未完成",
+      "accredited": "合格投资者",
+      "notApplying": "暂不申请 · 仅普通投资者产品",
+      "agreed": "已同意"
+    },
+    "submitted": {
+      "title": "申请已提交",
+      "notify": "审核完成后我们会第一时间通知您。",
+      "usually": "通常 1–2 个工作日内完成。",
+      "ref": "参考编号",
+      "at": "已提交",
+      "track": "查看进度",
+      "home": "返回首页"
+    },
+    "status": {
+      "title": "认证进度",
+      "verified": "认证完成",
+      "ready": "您的账户已经可以使用了。",
+      "active": "已开通",
+      "notAvailable": "未开通",
+      "inReview": "审核中",
+      "eta": "通常 1–2 个工作日",
+      "notOfferedHint": "对未开通的服务有疑问，请联系客服。",
+      "addMore": "添加更多服务",
+      "addAsk": "还需要其他服务吗？",
+      "addAskDesc": "您还可以添加 {{names}}。",
+      "notNow": "暂不",
+      "yesAdd": "是，添加",
+      "rfiNeed": "我们的合规团队还需要一些材料，才能完成您的申请。",
+      "open": "打开",
+      "rejBanner": "<b>申请未通过。</b>如有疑问请联系客服。",
+      "step": {
+        "submitted": "已提交",
+        "review": "审核中",
+        "agreements": "协议生效",
+        "ready": "账户已就绪"
+      },
+      "today": "今天",
+      "waiting": "等待您补充",
+      "notApproved": "未通过",
+      "completed": "已完成",
+      "inProgress": "进行中",
+      "rejectedNote": "综合您提供的信息，我们目前无法为您开立此账户。",
+      "hero": {
+        "review": "审核中",
+        "action": "需要您补充资料",
+        "rejected": "申请未通过",
+        "rejectedDesc": "如有疑问请联系客服。",
+        "done": "审核已完成",
+        "doneDesc": "协议即将生效，账户很快就可以使用。"
+      }
+    },
+    "rfi": {
+      "title": "补充资料",
+      "doneTitle": "已经完成",
+      "doneDesc": "这项请求已提交，这里没有待办了。",
+      "backToStatus": "返回状态页",
+      "compliance": "来自合规团队的请求",
+      "answered": "已回答 {{n}} / {{m}}",
+      "submit": "提交",
+      "sent": "已提交",
+      "late": {
+        "desc": "您选了提交后再交这一项。申请已在审核中 —— 补完它我们就能完成审核。"
+      },
+      "doc": {
+        "title": "文件更新",
+        "desc": "还有一份文件需要重新提交，我们才能完成审核。"
+      },
+      "sow": {
+        "title": "财富来源",
+        "desc": "为完成审核，我们需要了解您的财富来源。"
+      },
+      "q": {
+        "rfiDoc": {
+          "q": "更新后的文件",
+          "d": "业务性质文件需能看出公司实际从事什么业务。",
+          "dListed": "请确认授权签字人的邮箱和手机号。"
+        },
+        "rfi_d1": {
+          "q": "这份文件的开具日期是？",
+          "d": "以文件上印的日期为准。"
+        },
+        "sw_q1": {
+          "q": "您的财富来自哪些方面？",
+          "d": "符合的都可以选。"
+        },
+        "sw_q2": {
+          "q": "其中占比最大的是哪一项？"
+        },
+        "sw_q3": {
+          "q": "其中大部分是在哪个国家积累的？"
+        },
+        "sw_q4": {
+          "q": "大致合计多少金额？（美元）",
+          "ph": "例如 750000"
+        },
+        "sw_q5": {
+          "q": "简要说明这些财富是如何积累的",
+          "d": "几句话即可 —— 大致时间，以及通过什么方式。"
+        },
+        "sw_q6": {
+          "q": "佐证文件",
+          "d": "能佐证上述来源的材料 —— 工资单、银行或托管对账单、买卖合同、税单等。"
+        },
+        "sw_q7": {
+          "q": "我确认以上信息与文件真实、准确、完整"
+        }
+      },
+      "opt": {
+        "employmentIncome": "工作收入",
+        "businessOwnershipOrSale": "企业持股或出售",
+        "investmentIncome": "投资收益",
+        "saleOfPropertyOrOtherAssets": "出售房产或其他资产",
+        "inheritanceOrGift": "继承或受赠",
+        "cryptoInvestment": "加密资产投资"
+      },
+      "answerHighlighted": "请先回答标红的问题"
+    },
+    "reject": {
+      "title": "暂时无法为您开户",
+      "msg": {
+        "ownership": "根据您提供的股权信息，我们无法继续处理这份申请。",
+        "underage": "开户须年满 18 周岁。",
+        "other": "根据您提供的信息，我们无法继续处理这份申请。"
+      },
+      "wrong": "填错了？",
+      "wrongDesc": "修改信息后再试一次",
+      "edit": "修改",
+      "home": "返回首页"
+    }
+  }
+}

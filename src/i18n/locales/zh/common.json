@@ -1,0 +1,36 @@
+{
+  "common": {
+    "apply": "应用",
+    "backTo": "返回{{label}}",
+    "clear": "清除",
+    "close": "关闭",
+    "copied": "已复制",
+    "copy": "复制",
+    "copyFailed": "复制失败，请手动选中文本复制。",
+    "dateInput": {
+      "placeholder": "日/月/年(DD/MM/YYYY)",
+      "openCalendar": "从日历选择"
+    },
+    "filePicker": {
+      "promptMulti": "拖拽文件到此处，或点击选择",
+      "remove": "移除 {{name}}"
+    },
+    "fileUpload": {
+      "failed": "上传失败",
+      "hint": "PDF 或图片，单个不超过 {{max}}MB，最多 {{count}} 个",
+      "uploading": "上传中..."
+    },
+    "goBack": "返回",
+    "home": "首页",
+    "imageViewer": {
+      "prev": "上一张",
+      "next": "下一张",
+      "counter": "{{current}} / {{total}}"
+    },
+    "loadFailed": "加载失败",
+    "loading": "加载中",
+    "remove": "移除",
+    "retry": "重试",
+    "select": "选择"
+  }
+}
