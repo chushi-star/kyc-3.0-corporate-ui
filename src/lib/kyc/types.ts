@@ -22,6 +22,8 @@ export interface Person {
   res?: string;
   /** 职位:授权签署人必填,随关联人一起提交给下游(12-14 决定) */
   title?: string;
+  /** 「职位」这一格还是按角色自动回填的(客户改过就是 false,不再覆盖;12-16 决定) */
+  titleAuto?: boolean;
   /** 证件有效期(YYYY-MM-DD);交了身份证明的关联人必填,上传后由读件带入 */
   idExp?: string;
   /** 预填来源(如 'your ID'、'annual report') */

@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { AppBadge, ContentCard } from '@/components/common';
 import { Button } from '@/components/ui';
-import { byLink, ccAs, ccReuse, empty, ensureMe, extractUbo, isListed, me, mockId, needAuthLetter, needContact, nextStep, peopleReq, personStatus, prevStep, required, seedDirectors, titleCase } from '@/lib/kyc';
+import { byLink, ccAs, ccReuse, empty, ensureMe, extractUbo, isListed, me, mockId, needAuthLetter, needContact, nextStep, peopleReq, personStatus, prevStep, required, seedDirectors, syncTitle, titleCase } from '@/lib/kyc';
 import { useKyc, useKycStore } from '@/store';
 import { FieldRow, SwitchField, TextField } from '../components/fields';
 import { FlowPage, Section } from '../components/flow-page';
@@ -102,6 +102,7 @@ function People() {
       ensureMe(d);
       extractUbo(d);
       seedDirectors(d);
+      d.people.forEach(syncTitle);
       const m = me(d);
       if (d.f.fullName && m?.name === 'You')
         m.name = titleCase(d.f.fullName);

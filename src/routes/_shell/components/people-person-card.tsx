@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { AppBadge, ContentCard, DateInput, FormField, Select, UserAvatar } from '@/components/common';
 import { Alert, AlertDescription, Button, Input, InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui';
-import { ageOf, byLink, dirIdOpt, needAuthLetter, needContact, needDob, needNat, needRes, needs, needTitle, OFAC_UBO, parseD, personStatus, pKey, pMissing, required, RES_COUNTRIES, roleOpts, uecFormOnCard } from '@/lib/kyc';
+import { ageOf, byLink, dirIdOpt, needAuthLetter, needContact, needDob, needNat, needRes, needs, needTitle, OFAC_UBO, parseD, personStatus, pKey, pMissing, required, RES_COUNTRIES, roleOpts, syncTitle, uecFormOnCard } from '@/lib/kyc';
 import { useCountryName } from '@/lib/use-country-name';
 import { cn } from '@/lib/utils';
 import { useKyc, useKycStore } from '@/store';
@@ -64,6 +64,16 @@ export function PersonCard({ person: p, form, contactErr, onContactFix, onMeIdUp
       Object.assign(q, patch);
   });
 
+  /** 职位:客户自己改过就不再按角色覆盖;清空则恢复回填(12-16 决定) */
+  const setTitle = (v: string) => update((d) => {
+    const q = d.people.find(x => x.id === p.id);
+    if (!q)
+      return;
+    q.title = v;
+    q.titleAuto = false;
+    syncTitle(q);
+  });
+
   const setContact = (field: 'email' | 'phone', v: string) => {
     set({ [field]: v } as Partial<Person>);
     onContactFix(field);
@@ -86,7 +96,14 @@ export function PersonCard({ person: p, form, contactErr, onContactFix, onMeIdUp
 
       return;
     }
-    set({ roles: p.roles.includes(r) ? p.roles.filter(x => x !== r) : [...p.roles, r] });
+    // 角色一变,「职位」按角色回填(客户改过的不覆盖,12-16 决定)
+    update((d) => {
+      const q = d.people.find(x => x.id === p.id);
+      if (!q)
+        return;
+      q.roles = q.roles.includes(r) ? q.roles.filter(x => x !== r) : [...q.roles, r];
+      syncTitle(q);
+    });
   };
 
   /** 不是填表人的授权签署人:材料与活体都在他自己的那条链接上做,这里只发起、只读状态 */
@@ -258,7 +275,7 @@ export function PersonCard({ person: p, form, contactErr, onContactFix, onMeIdUp
         )}
         {needTitle(p) && (
           <FormField label={t('kycPeople.sheet.title')} required htmlFor={`p-${p.id}-title`}>
-            <Input id={`p-${p.id}-title`} value={p.title ?? ''} placeholder={t('kycPeople.sheet.titlePh')} onChange={e => set({ title: e.target.value })} />
+            <Input id={`p-${p.id}-title`} value={p.title ?? ''} placeholder={t('kycPeople.sheet.titlePh')} onChange={e => setTitle(e.target.value)} />
           </FormField>
         )}
         {showIdExp && (

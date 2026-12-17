@@ -4,7 +4,7 @@
 */
 import type { Role } from './data';
 import type { ResetKind } from './rules';
-import type { KycState } from './types';
+import type { KycState, Person } from './types';
 import { CP_SSIC, MOCK_DIR, MOCK_UBO, RAQ } from './data';
 import { company, crrmHigh, crrmOffer, fname, isListed, listedData, me, mockId, needAuthLetter, needInv, needRaq, needs, pKey, slotOk, slots, slotType, titleCase } from './rules';
 import { freshState } from './types';
@@ -119,6 +119,29 @@ export function seedDirectors(d: KycState) {
   }
   if (list.length)
     d.f.lcDirSeeded = true;
+}
+
+/*
+  12-16 决定:授权签署人同时担任董事 / UBO / UEC / 法定代表人时,角色名回填到「职位」,多个用 ` / ` 连。
+  客户改过之后不再覆盖(titleAuto = false);清空则恢复回填。值用英文角色名,随关联人一起提交给下游。
+*/
+const ROLE_TITLE: [Role, string][] = [['director', 'Director'], ['ubo', 'UBO'], ['uec', 'UEC'], ['legalrep', 'Legal representative']];
+export const roleTitle = (p: Pick<Person, 'roles'>) => ROLE_TITLE.filter(([r]) => p.roles.includes(r)).map(([, t]) => t).join(' / ');
+export function syncTitle(p: Person) {
+  if (!p.roles.includes('signatory'))
+    return;
+  const t = roleTitle(p);
+  if (!t) {
+    if (p.titleAuto) {
+      p.title = '';
+      p.titleAuto = false;
+    }
+    return;
+  }
+  if (!p.title || p.titleAuto) {
+    p.title = t;
+    p.titleAuto = true;
+  }
 }
 
 /** 从所有权文件提取 UBO(demo 示例数据);已有 UBO 或已声明无 UBO(改报 UEC)时不提取 */
