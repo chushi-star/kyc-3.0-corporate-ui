@@ -69,7 +69,7 @@
     "liveness": "Liveness check",
     "liveFailed": "Failed",
     "livePassed": "Passed",
-    "liveFailedDesc": "3 attempts did not go through · our team will review this",
+    "liveFailedDesc": "Didn’t pass · a reviewer will check it after you submit",
     "liveStart": "Start liveness check",
     "addPerson": "Add person",
     "cc": {

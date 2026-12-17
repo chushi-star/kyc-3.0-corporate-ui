@@ -35,8 +35,8 @@ export interface Person {
 /** 已上传文件:文件名 + 字节数(上传是模拟的,只记这两样) */
 export interface UploadedFile { n: string; size: number }
 
-/** 活体厂商:当前厂商、本厂商失败次数、试过哪些、是否已判失败 */
-export interface Liveness { v: string; n: number; tried: string[]; failed: boolean }
+/** 活体:厂商(由 Vision X 定,本端不选不换)、是否失败。12-15:厂商回传失败即终态,不计次、不重试 */
+export interface Liveness { v: string; failed: boolean }
 
 /** 认证通过后的追加服务:sel 正在选 / sub 已提交 CRRM 审核中 / skip 暂不需要 */
 export interface AddServices { sel: string[]; sub: string[]; skip?: boolean }
@@ -102,7 +102,7 @@ export function freshState(): KycState {
     offered: null,
     add: { sel: [], sub: [] },
     rej: null,
-    lv: { v: 'shufti', n: 0, tried: ['shufti'], failed: false },
+    lv: { v: 'shufti', failed: false },
     ret: null,
     ret2: null,
     raqI: 0,

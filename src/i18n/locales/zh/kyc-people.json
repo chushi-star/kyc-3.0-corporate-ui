@@ -69,7 +69,7 @@
     "liveness": "活体检测",
     "liveFailed": "未通过",
     "livePassed": "已通过",
-    "liveFailedDesc": "已尝试 3 次未通过 · 我们的团队会复核",
+    "liveFailedDesc": "未通过 · 提交后将由人工审核",
     "liveStart": "开始活体检测",
     "addPerson": "添加人员",
     "cc": {

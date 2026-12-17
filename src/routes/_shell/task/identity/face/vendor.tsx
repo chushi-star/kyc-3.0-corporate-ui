@@ -5,12 +5,12 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Button, Spinner } from '@/components/ui';
-import { LV_HOST, useKycText } from '@/lib/kyc';
+import { LV_HOST, LV_REASON, useKycText } from '@/lib/kyc';
 import { cn } from '@/lib/utils';
 import { useKyc, useKycStore } from '@/store';
 import { FlowPage } from '../../../components/flow-page';
 import { DemoStrip } from '../../../components/identity-parts';
-import { finishIdentity, lvFail, lvReason } from '../../../utils/identity';
+import { finishIdentity, lvFail } from '../../../utils/identity';
 import { useGo } from '../../../utils/nav';
 
 export const Route = createFileRoute('/_shell/task/identity/face/vendor')({
@@ -27,7 +27,7 @@ type Face = 'idle' | 'busy' | 'pass' | 'fail';
 /**
  * 厂商(Shufti Pro / Jumio)的活体页面,网页端内嵌在本端页面里。框里的一切都属于厂商,本端不定义 ——
  * 这里只模拟出归属与边界;失败原因是厂商自己显示的,本端不解析、不复述。
- * 通过 / 失败由演示控制模拟:失败按申请累计,同一家到 3 次只能关掉回说明页。
+ * 通过 / 失败由演示控制模拟。12-15:厂商回传失败即终态 —— 不计次、不显示尝试次数、本端不给重试,只能关掉回说明页。
  */
 function Page() {
   const { t } = useTranslation();
@@ -42,7 +42,6 @@ function Page() {
   useTimeout(() => {
     let next = '';
     update((d) => {
-      d.lv.n = 0;
       d.lv.failed = false;
       next = finishIdentity(d, ROUTE);
     });
@@ -72,11 +71,8 @@ function Page() {
           {face === 'fail' && (
             <>
               <span className="typo-body-lg font-semibold text-(--text)">{t('kycIdentity.vendor.failTitle')}</span>
-              <span className="max-w-sm typo-body text-(--muted)">{tx(lvReason(l.n))}</span>
-              <span className="typo-caption text-(--subtle)">{t('kycIdentity.vendor.attempt', { n: l.n })}</span>
-              {l.n < 3
-                ? <Button className="mt-3" onClick={() => setFace('busy')}>{t('kycIdentity.tryAgain')}</Button>
-                : <Button className="mt-3" onClick={() => go('task/identity/face')}>{t('kyc.common.close')}</Button>}
+              <span className="max-w-sm typo-body text-(--muted)">{tx(LV_REASON[0])}</span>
+              <Button className="mt-3" onClick={() => go('task/identity/face')}>{t('kyc.common.close')}</Button>
             </>
           )}
           {face === 'pass' && (
@@ -101,7 +97,7 @@ function Page() {
         <Button
           size="xs"
           variant="outline"
-          disabled={face === 'pass' || (face === 'fail' && l.n >= 3)}
+          disabled={face === 'pass' || face === 'fail'}
           onClick={() => {
             update(lvFail);
             setFace('fail');

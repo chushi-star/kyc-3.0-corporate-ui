@@ -190,8 +190,6 @@ export function govId(s: KycState): [string, string] | null {
   // 12-14:iAM Smart 本期不上线,香港居民只收护照
   return rg === 'SG' ? ['singpass', 'Singpass'] : (rg === 'HK' && IAM_SMART_LIVE) ? ['iamsmart', 'iAM Smart'] : null;
 }
-export const lvOther = (s: KycState) => s.lv.v === 'shufti' ? 'jumio' : 'shufti';
-export const lvCanSwitch = (s: KycState) => !s.lv.tried.includes(lvOther(s));
 
 /* ---------------- 任务清单(A2.2.1 / A2.3.1 + A3 / A3.5 / A4) ---------------- */
 

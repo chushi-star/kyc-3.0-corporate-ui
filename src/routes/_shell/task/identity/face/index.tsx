@@ -2,12 +2,11 @@ import { createFileRoute } from '@tanstack/react-router';
 import { CircleAlertIcon, ScanFaceIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { ContentCard, IconTile, InfoStrip, StatusState } from '@/components/common';
-import { Alert, AlertTitle, Button } from '@/components/ui';
-import { lvCanSwitch } from '@/lib/kyc';
+import { ContentCard, IconTile, StatusState } from '@/components/common';
+import { Button } from '@/components/ui';
 import { useKyc, useKycStore } from '@/store';
 import { FlowPage } from '../../../components/flow-page';
-import { finishIdentity, lvSwitch } from '../../../utils/identity';
+import { finishIdentity } from '../../../utils/identity';
 import { useGo } from '../../../utils/nav';
 
 export const Route = createFileRoute('/_shell/task/identity/face/')({
@@ -18,8 +17,8 @@ const ROUTE = 'task/identity/face';
 
 /**
  * 活体检测说明页(进厂商页面之前那一屏)。哪家厂商由 Vision X 定,本端不选、不显示。
- * 当前厂商累计失败 3 次后这里变成失败态:不再给同一家重试的入口,只给「换一家再试」(还有没试过的厂商时);
- * 失败不阻塞提交,Continue 即结束本人核验。
+ * 厂商回传失败后这里变成失败态(12-15 决定:一次即终态,不计次、不换厂商、不给重试入口);
+ * 失败不阻塞提交,提交后由人工审核;Continue 即结束本人核验。
  */
 function Page() {
   const { t } = useTranslation();
@@ -48,26 +47,6 @@ function Page() {
           title={t('kycIdentity.face.failTitle')}
           description={t('kycIdentity.face.failDesc')}
         />
-        <ContentCard className="flex flex-col gap-1.5 px-4 py-3.5">
-          <span className="typo-body font-semibold text-(--text)">{t('kycIdentity.face.nowTitle')}</span>
-          <span className="typo-body text-(--muted)">{t('kycIdentity.face.nowDesc')}</span>
-        </ContentCard>
-        {lvCanSwitch(s)
-          ? (
-              <Button
-                variant="outline"
-                size="lg"
-                className="w-full"
-                onClick={() => {
-                  update(lvSwitch);
-                  go('task/identity/face/vendor');
-                  toast.success(t('kycIdentity.face.ready'));
-                }}
-              >
-                {t('kycIdentity.tryAgain')}
-              </Button>
-            )
-          : <InfoStrip>{t('kycIdentity.face.allTried')}</InfoStrip>}
       </FlowPage>
     );
   }
@@ -86,11 +65,6 @@ function Page() {
           <span className="typo-body text-(--muted)">{t('kycIdentity.face.introDesc')}</span>
         </div>
       </ContentCard>
-      {l.n > 0 && (
-        <Alert variant="warning">
-          <AlertTitle>{t('kycIdentity.face.attempt', { n: l.n + 1 })}</AlertTitle>
-        </Alert>
-      )}
     </FlowPage>
   );
 }

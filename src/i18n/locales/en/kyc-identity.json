@@ -76,7 +76,7 @@
     "verified": "Identity verified",
     "lv": {
       "title": "Liveness check",
-      "failedSub": "3 attempts did not go through · our team will review this",
+      "failedSub": "Didn’t pass · a reviewer will check it after you submit",
       "completed": "Completed · {{when}}",
       "lastStep": "Last step",
       "lockedAfterDoc": "Available after your {{doc}} is verified",
@@ -115,18 +115,12 @@
       "introTitle": "One last check",
       "introDesc": "A short selfie video, about a minute, to confirm it is really you.",
       "start": "Start liveness check",
-      "attempt": "Attempt {{n}} of 3",
       "failTitle": "Liveness check failed",
-      "failDesc": "Three attempts did not go through. You saw the reason for each one.",
-      "nowTitle": "What happens now",
-      "nowDesc": "You can finish the rest of your application and submit it — this does not stop you. Our team will look at it when they review your application.",
-      "allTried": "We have tried every automatic check we have. Our team will take it from here.",
-      "ready": "Ready for another try"
+      "failDesc": "Your face verification didn’t pass. Submit anyway — a reviewer will check it. This does not stop you: finish the rest of your application and send it in."
     },
     "vendor": {
       "secure": "Secure liveness check",
       "failTitle": "Verification failed",
-      "attempt": "Attempt {{n}} of 3",
       "passTitle": "Verification complete",
       "passDesc": "Taking you back to your application…",
       "hold": "Hold still…",

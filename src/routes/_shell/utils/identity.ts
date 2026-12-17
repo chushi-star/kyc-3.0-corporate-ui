@@ -1,6 +1,6 @@
 import type { KycState } from '@/lib/kyc';
 import { useTranslation } from 'react-i18next';
-import { idRegion, isGov, liveReq, LV_REASON, lvOther, me, MOCK_ADDR, mockId, needLiveness, nextStep, parseD, titleCase } from '@/lib/kyc';
+import { idRegion, isGov, liveReq, me, MOCK_ADDR, mockId, needLiveness, nextStep, parseD, titleCase } from '@/lib/kyc';
 import { useKyc } from '@/store';
 
 /*
@@ -29,7 +29,6 @@ export function idFile(s: KycState, side: string): string {
 }
 export const lvFailed = (s: KycState) => !!s.lv.failed;
 /** 厂商页面上显示的失败原因(示意,本端不解析) */
-export const lvReason = (n: number) => LV_REASON[Math.min(n, 3) - 1] ?? LV_REASON[0];
 
 /* ---------------- 文案 key(证件名 / 证件号叫法随地区变) ---------------- */
 
@@ -173,17 +172,12 @@ export function afterConfirm(d: KycState, route: string): string {
   return finishIdentity(d, route);
 }
 
-/** 切换活体厂商(由客户点击触发,本端不自动切) */
-export function lvSwitch(d: KycState) {
-  const o = lvOther(d);
-  d.lv = { v: o, n: 0, failed: false, tried: [...d.lv.tried, o] };
-}
-
-/** 厂商回传失败:次数按申请累计、跨会话不清零;到 3 次立即置 Failed */
+/**
+ * 厂商回传失败(12-15 决定):一次即终态,不累计次数、不换厂商、本端不给重试入口;
+ * 失败不挡提交,提交后由人工审核。客户中途关掉厂商页面不算失败(不调这里)。
+ */
 export function lvFail(d: KycState) {
-  d.lv.n += 1;
-  if (d.lv.n >= 3)
-    d.lv.failed = true;
+  d.lv.failed = true;
 }
 
 /** 质检结论:不通过的原因码(同 `QC_MSG` 的 key);null = 通过 */

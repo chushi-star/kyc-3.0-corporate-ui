@@ -7,12 +7,12 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { AppBadge, FileUpload, FormField } from '@/components/common';
 import { Alert, AlertDescription, AlertTitle, Button } from '@/components/ui';
-import { govId, idSides, liveReq, lvCanSwitch, needLiveness, prevStep } from '@/lib/kyc';
+import { govId, idSides, liveReq, needLiveness, prevStep } from '@/lib/kyc';
 import { cn } from '@/lib/utils';
 import { useKyc, useKycStore } from '@/store';
 import { FlowPage, Section } from '../../components/flow-page';
 import { DemoStrip, IdThumbs, StatusCard } from '../../components/identity-parts';
-import { hasIdDoc, idFile, idImgs, lvFailed, lvSwitch, NOW, pickIdType, QC_CODES, readId, useIdText } from '../../utils/identity';
+import { hasIdDoc, idFile, idImgs, lvFailed, NOW, pickIdType, QC_CODES, readId, useIdText } from '../../utils/identity';
 import { useGo } from '../../utils/nav';
 
 export const Route = createFileRoute('/_shell/task/identity/')({
@@ -44,12 +44,6 @@ function Page() {
   const govDone = poi && ['singpass', 'iamsmart'].includes(f.idType);
   const back = s.ret || prevStep(s, ROUTE);
 
-  const switchVendor = () => {
-    update(lvSwitch);
-    go('task/identity/face/vendor');
-    toast.success(t('kycIdentity.face.ready'));
-  };
-
   if (has || govDone) {
     const verified = <AppBadge tone="success" icon={<CheckIcon />}>{t('kycIdentity.tag.verified')}</AppBadge>;
     const locked = <AppBadge icon={<LockIcon />}>{t('kycIdentity.tag.locked')}</AppBadge>;
@@ -77,9 +71,7 @@ function Page() {
                   title={t('kycIdentity.lv.title')}
                   sub={t('kycIdentity.lv.failedSub')}
                   tag={<AppBadge tone="warning">{t('kycIdentity.tag.failed')}</AppBadge>}
-                >
-                  {lvCanSwitch(s) && <Button variant="outline" className="w-full" onClick={switchVendor}>{t('kycIdentity.tryAgain')}</Button>}
-                </StatusCard>
+                />
               )
             : s.done.identity
               ? (
