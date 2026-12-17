@@ -56,16 +56,17 @@
       "partnerJur": "服务的市场",
       "taxRes": "税务居住地 / 税务管辖区",
       "tin": "税务识别号(TIN)",
-      "usPerson": "美国税务居民",
       "none": "无",
-      "usYes": "是 · W-9",
-      "usNo": "否",
-      "usNoW8": "否 · W-8BEN-E",
       "raq": "风险认知评估",
       "notFinished": "未完成",
       "accredited": "合格投资者",
       "notApplying": "暂不申请 · 仅普通投资者产品",
-      "agreed": "已同意"
+      "agreed": "已同意",
+      "usInd": "其他美国关联迹象",
+      "usForms": "美国税表",
+      "yes": "是",
+      "no": "否",
+      "pending": "待上传"
     },
     "submitted": {
       "title": "申请已提交",

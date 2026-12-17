@@ -3,7 +3,7 @@ import { useMount } from 'ahooks';
 import { ArrowUpRightIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui';
-import { empty, IRS, prevStep, required, useKycText, usIndicia } from '@/lib/kyc';
+import { askUsInd, empty, IRS, prevStep, required, useKycText, usForms } from '@/lib/kyc';
 import { useKyc, useKycStore } from '@/store';
 import { CheckboxField, CountryField, FieldRow, FlowPage, TextAreaField, TextField, UploadField, YesNoField } from '../components';
 import { useStepForm } from '../hooks';
@@ -16,8 +16,9 @@ export const Route = createFileRoute('/_shell/task/tax')({
 const ROUTE = 'task/tax';
 
 /**
- * 税务居住地(企业):税务居住国 + TIN,或声明没有税务居住地并写原因;再问是否美国税务居民。
- * US person → 传 W-9;不是 US person 但注册地 / 主要营业地在美国(US Indicia)→ 传 W-8BEN-E。
+ * 税务居住地(企业):税务居住国 + TIN,或声明没有税务居住地并写原因;再问一句有没有其他美国关联迹象
+ * (注册地 / 主要经营地在美国时不问,直接按「有」)。12-17:美国税表跟着申报的税务居住地走 ——
+ * 税务居住地含美国 → W-9;否则有美国关联迹象 → W-8BEN-E。不再单问「是不是美国税务居民」。
  */
 function Tax() {
   const { t } = useTranslation();
@@ -83,14 +84,14 @@ function Tax() {
                 <TextField form={form} name="ctin" label={t('kycProfile.tax.tin')} placeholder={t('kycProfile.tax.tinPh')} required={req.includes('ctin')} />
               </FieldRow>
             )}
-        <YesNoField form={form} name="usEntity" label={t('kycProfile.tax.usEntity')} required={req.includes('usEntity')} />
-        {s.f.usEntity === 'yes' && (
+        {askUsInd(s) && <YesNoField form={form} name="cUsInd" label={t('kycProfile.tax.usInd')} required={req.includes('cUsInd')} />}
+        {usForms(s).includes('w9') && (
           <div className="flex flex-col gap-2">
             <UploadField form={form} name="w9" label={tx(IRS.w9[0])} hint={irsSub} required={req.includes('w9')} />
             {irsLink('w9')}
           </div>
         )}
-        {s.f.usEntity === 'no' && usIndicia(s) && (
+        {usForms(s).includes('w8e') && (
           <div className="flex flex-col gap-2">
             <UploadField
               form={form}

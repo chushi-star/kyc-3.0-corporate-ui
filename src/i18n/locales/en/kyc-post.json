@@ -56,16 +56,17 @@
       "partnerJur": "Markets you serve",
       "taxRes": "Tax residence or jurisdiction",
       "tin": "TIN",
-      "usPerson": "US person",
       "none": "None",
-      "usYes": "Yes · W-9",
-      "usNo": "No",
-      "usNoW8": "No · W-8BEN-E",
       "raq": "Risk Awareness Assessment",
       "notFinished": "Not finished",
       "accredited": "Accredited investor",
       "notApplying": "Not applying · retail products only",
-      "agreed": "Agreed"
+      "agreed": "Agreed",
+      "usInd": "Other US indicia",
+      "usForms": "US tax forms",
+      "yes": "Yes",
+      "no": "No",
+      "pending": "pending"
     },
     "submitted": {
       "title": "Application submitted",

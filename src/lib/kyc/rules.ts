@@ -533,10 +533,19 @@ export const liveReq = (s: KycState) => s.f.idType !== 'iamsmart' && (s.f.idType
 
 /* ---------------- 税务 ---------------- */
 
-/** 有 US Indicia(注册地或主要营业地在美国) */
+/** 地址上就有 US Indicia(注册地或主要经营地在美国):不再问「其他美国关联迹象」,直接按「有」处理(12-16) */
 export const usIndicia = (s: KycState) => s.f.coi === 'US' || s.f.ppb === 'US';
-/** 企业的美国税表:US person → W-9;非 US person 但有 US Indicia → W-8BEN-E */
-export const usForms = (s: KycState) => s.f.usEntity === 'yes' ? ['w9'] : s.f.usEntity === 'no' && usIndicia(s) ? ['w8e'] : [];
+/** 要不要问 `Does the company have any other US indicia?`(必答是 / 否,字段 cUsInd) */
+export const askUsInd = (s: KycState) => !usIndicia(s);
+/** 有美国关联迹象:地址在美国,或客户答「有」 */
+export const hasUsInd = (s: KycState) => usIndicia(s) || s.f.cUsInd === 'yes';
+/** 申报的税务居住地含美国 */
+export const usTaxRes = (s: KycState) => !s.f.cNoTaxRes && s.f.ctaxCountry === 'US';
+/**
+ * 企业的美国税表跟着申报的税务居住地走(12-17 决定,不再单问「是不是美国税务居民」,原 usEntity 下线):
+ * 税务居住地含美国 → W-9;否则有美国关联迹象 → W-8BEN-E;都不是 → 不要。
+ */
+export const usForms = (s: KycState) => usTaxRes(s) ? ['w9'] : hasUsInd(s) ? ['w8e'] : [];
 
 /* ---------------- 必填 ---------------- */
 
@@ -555,8 +564,8 @@ export function required(s: KycState, id: string): string[] {
         ...ccReq(s),
       ];
     case 'tax':
-      // 美国税表跟着 usEntity 的答案走(同 usForms):还没答时不提前要 W-8BEN-E,页面上也还没有那个字段
-      return f.cNoTaxRes ? ['cNoTaxResReason'] : ['ctaxCountry', 'ctin', 'usEntity', ...usForms(s)];
+      // 美国关联迹象一问(地址在美国时不问);税表跟着税务居住地与关联迹象走(同 usForms)
+      return [...(f.cNoTaxRes ? ['cNoTaxResReason'] : ['ctaxCountry', 'ctin']), ...(askUsInd(s) ? ['cUsInd'] : []), ...usForms(s)];
     case 'service':
       return [...(needRaq(s) ? RAQ.map(q => q[0]) : []), ...(needInv(s) ? invNeed(s) : [])];
     case 'addsvc':

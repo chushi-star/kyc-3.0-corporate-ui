@@ -4,6 +4,7 @@ import {
   agreements,
   ccReuse,
   dmy,
+  hasUsInd,
   indCk,
   invApplying,
   invBasis,
@@ -17,6 +18,7 @@ import {
   raqAnswered,
   slots,
   slotType,
+  usForms,
 } from '@/lib/kyc';
 import { agreementTitle } from '../hooks/use-agreement-title';
 
@@ -100,7 +102,8 @@ export function summary(s: KycState, id: string, { t, tx, cn }: SumCtx): SumRow[
         return [
           [t('kycPost.sum.taxRes'), f.cNoTaxRes ? t('kycPost.sum.none') : f.ctaxCountry ? cn(f.ctaxCountry) : ''],
           [t('kycPost.sum.tin'), f.ctin],
-          [t('kycPost.sum.usPerson'), f.usEntity === 'yes' ? t('kycPost.sum.usYes') : f.w8e ? t('kycPost.sum.usNoW8') : t('kycPost.sum.usNo')],
+          [t('kycPost.sum.usInd'), hasUsInd(s) ? t('kycPost.sum.yes') : t('kycPost.sum.no')],
+          [t('kycPost.sum.usForms'), usForms(s).map(k => (k === 'w9' ? 'W-9' : 'W-8BEN-E') + (f[k] ? '' : ` (${t('kycPost.sum.pending')})`)).join(' · ') || t('kycPost.sum.none')],
         ];
       case 'service':
         return [

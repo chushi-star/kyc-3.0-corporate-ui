@@ -350,7 +350,7 @@ export function seedCompany(o: ScenarioOptions = {}): KycState {
     turnover: '1,000,001 - 5,000,000',
     topJur: [c, 'MY', 'ID'],
     sof: ['Business activity (e.g. provision of financial services)'],
-    usEntity: 'no',
+    cUsInd: 'no',
     invBasis: 'na',
     invDocT: 'AUDITED_FS',
     invProof: 'audited_fs_2025.pdf',

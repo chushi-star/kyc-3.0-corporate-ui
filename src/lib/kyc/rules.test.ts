@@ -75,14 +75,25 @@ describe('材料须知', () => {
 });
 
 describe('必填集', () => {
-  it('美国税表跟着 usEntity 走:没答时不要 W-8BEN-E', () => {
+  it('12-16 / 12-17 美国税表跟着税务居住地与美国关联迹象走', () => {
     const s = freshState();
-    s.f.coi = 'US';
+    s.f.coi = 'SG';
+    s.f.ctaxCountry = 'SG';
+    // 地址不在美国:要问一句关联迹象,答之前不要税表
+    expect(required(s, 'tax')).toContain('cUsInd');
     expect(required(s, 'tax')).not.toContain('w8e');
-    s.f.usEntity = 'no';
+    s.f.cUsInd = 'yes';
     expect(required(s, 'tax')).toContain('w8e');
-    s.f.usEntity = 'yes';
-    expect(required(s, 'tax')).toEqual(expect.arrayContaining(['w9']));
+    // 税务居住地是美国 → W-9,不要 W-8BEN-E
+    s.f.ctaxCountry = 'US';
+    expect(required(s, 'tax')).toContain('w9');
+    expect(required(s, 'tax')).not.toContain('w8e');
+    // 注册地在美国:不问关联迹象,直接按「有」
+    const u = freshState();
+    u.f.coi = 'US';
+    u.f.ctaxCountry = 'SG';
+    expect(required(u, 'tax')).not.toContain('cUsInd');
+    expect(required(u, 'tax')).toContain('w8e');
   });
 
   it('业务性质选「网站」时缺的是网址', () => {
