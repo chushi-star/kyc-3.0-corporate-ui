@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { Person } from './types';
 import { parseAddress } from './address-paste';
-import { applyAddrPaste, applyReset, prepUpload, seedCompany, seedDirectors, syncTitle } from './mutations';
+import { applyAddrPaste, applyReset, ctaxAdd, ctaxRm, prepUpload, seedCompany, seedDirectors, syncTitle } from './mutations';
 import { QN, qk } from './questionnaire';
 import { OFAC_UBO, PROHIBITED, RAQ, RES_COUNTRIES } from './data';
-import { agrDone, agreements, dirIdOk, dirIdOpt, dirNameOnly, matFileKey, flowIdx, govId, hubsFor, indCk, indOther, materials, needContact, needDob, needNat, needRes, needs, needTitle, nextStep, pastedField, peopleReq, pKey, pMissing, pureLegalRep, required, resetLoss, roleOpts, slots, stepId, tasks, uecFormOnCard } from './rules';
+import { agrDone, agreements, ctaxCountries, ctaxIdx, ctaxKeys, ctaxN, dirIdOk, dirIdOpt, dirNameOnly, matFileKey, flowIdx, govId, hubsFor, indCk, indOther, materials, MAX_TAX, needContact, needDob, needNat, needRes, needs, needTitle, nextStep, pastedField, peopleReq, pKey, pMissing, pureLegalRep, required, resetLoss, roleOpts, slots, stepId, tasks, taxDiff, uecFormOnCard, usTaxRes } from './rules';
 import { freshState } from './types';
 
 describe('清单构成', () => {
@@ -338,5 +338,68 @@ describe('12-15 ~ 12-17 决定', () => {
     expect(pastedField(s, 'regAddrState')).toBe(false);
     s.f.regAddr1 = '81 Robinson Road';
     expect(pastedField(s, 'regAddr1')).toBe(false);
+  });
+});
+
+describe('12-18 决定', () => {
+  it('公司税务居住地最多 10 组,第 1 组沿用老字段名(D-43)', () => {
+    const s = freshState();
+    s.f.coi = 'SG';
+    s.f.ctaxCountry = 'SG';
+    expect(ctaxN(s)).toBe(1);
+    expect(ctaxKeys(1)).toEqual(['ctaxCountry', 'ctin']);
+    expect(ctaxKeys(2)).toEqual(['ctax2Country', 'ctin2']);
+    ctaxAdd(s);
+    s.f.ctax2Country = 'HK';
+    expect(ctaxN(s)).toBe(2);
+    expect(ctaxCountries(s)).toEqual(['SG', 'HK']);
+    expect(required(s, 'tax')).toContain('ctin2');
+    // 任一组是美国就按美国税务居民走
+    s.f.ctax2Country = 'US';
+    expect(usTaxRes(s)).toBe(true);
+    expect(required(s, 'tax')).toContain('w9');
+    // 上限 10 组,加满之后不再加
+    for (let i = 0; i < 20; i++)
+      ctaxAdd(s);
+    expect(ctaxN(s)).toBe(MAX_TAX);
+    expect(ctaxIdx(s)).toHaveLength(MAX_TAX);
+  });
+
+  it('删掉中间一组时后面的往前挪,不留空档(D-43)', () => {
+    const s = freshState();
+    s.f.coi = 'SG';
+    s.f.ctaxCountry = 'SG';
+    s.f.ctin = 'T1';
+    ctaxAdd(s);
+    s.f.ctax2Country = 'HK';
+    s.f.ctin2 = 'T2';
+    ctaxAdd(s);
+    s.f.ctax3Country = 'MY';
+    s.f.ctin3 = 'T3';
+    ctaxRm(s, 2);
+    expect(ctaxN(s)).toBe(2);
+    expect(ctaxCountries(s)).toEqual(['SG', 'MY']);
+    expect(s.f.ctin2).toBe('T3');
+    expect(s.f.ctax3Country).toBeUndefined();
+  });
+
+  it('注册地不在所报税务辖区里时必填差异说明(D-44)', () => {
+    const s = freshState();
+    s.f.coi = 'SG';
+    s.f.ctaxCountry = 'SG';
+    expect(taxDiff(s)).toBe(false);
+    expect(required(s, 'tax')).not.toContain('cTaxDiffReason');
+    s.f.ctaxCountry = 'HK';
+    expect(taxDiff(s)).toBe(true);
+    expect(required(s, 'tax')).toContain('cTaxDiffReason');
+    // 补回注册地那一组就不再问
+    ctaxAdd(s);
+    s.f.ctax2Country = 'SG';
+    expect(taxDiff(s)).toBe(false);
+    // 声明没有税务居住地时也不问
+    const u = freshState();
+    u.f.coi = 'SG';
+    u.f.cNoTaxRes = true;
+    expect(taxDiff(u)).toBe(false);
   });
 });

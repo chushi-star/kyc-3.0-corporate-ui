@@ -66,7 +66,8 @@
       "usForms": "美国税表",
       "yes": "是",
       "no": "否",
-      "pending": "待上传"
+      "pending": "待上传",
+      "taxDiff": "注册地与税务辖区不一致说明"
     },
     "submitted": {
       "title": "申请已提交",

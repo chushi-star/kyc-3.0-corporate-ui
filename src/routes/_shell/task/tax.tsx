@@ -1,9 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useMount } from 'ahooks';
-import { ArrowUpRightIcon } from 'lucide-react';
+import { ArrowUpRightIcon, PlusIcon, Trash2Icon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui';
-import { askUsInd, empty, IRS, prevStep, required, useKycText, usForms } from '@/lib/kyc';
+import { askUsInd, ctaxAdd, ctaxIdx, ctaxKeys, ctaxN, ctaxRm, empty, IRS, MAX_TAX, prevStep, required, taxDiff, useKycText, usForms } from '@/lib/kyc';
 import { useKyc, useKycStore } from '@/store';
 import { CheckboxField, CountryField, FieldRow, FlowPage, TextAreaField, TextField, UploadField, YesNoField } from '../components';
 import { useStepForm } from '../hooks';
@@ -33,13 +33,20 @@ function Tax() {
     onValid: () => save(),
   });
 
-  // demo 的 declPrefill:没预填过、没存过、没声明「无税务居住地」、税务居住国还空着 → 按注册国预填一次,用户可改
+  /*
+   * demo 的 declPrefill:没预填过、没存过、没声明「无税务居住地」、税务居住国还空着 → 按注册国预填一次,用户可改。
+   * 12-18(D-43):主要经营地和注册地不同时,再带出第二组(同 demo9 的 ctaxSeed)。
+   */
   useMount(() => {
     const st = useKycStore.getState().s;
     if (st.taxPre || st.done.tax || st.f.cNoTaxRes || !st.f.coi || !empty(st.f.ctaxCountry))
       return;
     update((d) => {
       d.f.ctaxCountry = d.f.coi;
+      if (d.f.ppb && d.f.ppb !== d.f.coi) {
+        d.f.ctaxN = 2;
+        d.f[ctaxKeys(2)[0]] = d.f.ppb;
+      }
       d.taxPre = d.f.coi;
     });
     resync();
@@ -79,10 +86,57 @@ function Tax() {
               <TextAreaField form={form} name="cNoTaxResReason" label={t('kycProfile.tax.reason')} placeholder={t('kycProfile.tax.reasonPh')} required={req.includes('cNoTaxResReason')} />
             )
           : (
-              <FieldRow>
-                <CountryField form={form} name="ctaxCountry" label={t('kycProfile.tax.country')} required={req.includes('ctaxCountry')} />
-                <TextField form={form} name="ctin" label={t('kycProfile.tax.tin')} placeholder={t('kycProfile.tax.tinPh')} required={req.includes('ctin')} />
-              </FieldRow>
+              <>
+                {/* 12-18(D-43):公司可能在多个辖区同时构成税务居民,最多 10 组 */}
+                {ctaxIdx(s).map((i) => {
+                  const [ck, tk] = ctaxKeys(i);
+
+                  return (
+                    <div key={ck} className="flex flex-col gap-3 rounded-lg border border-(--border) p-4">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="typo-body font-semibold text-(--text)">{t('kycProfile.tax.item', { n: i })}</span>
+                        {ctaxN(s) > 1 && (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="text-(--danger)"
+                            aria-label={t('kycProfile.tax.remove', { n: i })}
+                            onClick={() => {
+                              update(d => ctaxRm(d, i));
+                              resync();
+                            }}
+                          >
+                            <Trash2Icon />
+                          </Button>
+                        )}
+                      </div>
+                      <FieldRow>
+                        <CountryField form={form} name={ck} label={t('kycProfile.tax.country')} required={req.includes(ck)} />
+                        <TextField form={form} name={tk} label={t('kycProfile.tax.tin')} placeholder={t('kycProfile.tax.tinPh')} required={req.includes(tk)} />
+                      </FieldRow>
+                    </div>
+                  );
+                })}
+                {ctaxN(s) < MAX_TAX
+                  ? (
+                      <button
+                        type="button"
+                        className="flex cursor-pointer items-center gap-1.5 self-start typo-body font-semibold text-(--accent) transition-colors hover:text-(--accent-hover)"
+                        onClick={() => {
+                          update(d => ctaxAdd(d));
+                          resync();
+                        }}
+                      >
+                        <PlusIcon className="size-4" />
+                        {t('kycProfile.tax.add')}
+                      </button>
+                    )
+                  : <p className="typo-caption text-(--muted)">{t('kycProfile.tax.max', { n: MAX_TAX })}</p>}
+                {/* 12-18(D-44):注册地不在所报税务辖区里,要说明原因 */}
+                {taxDiff(s) && (
+                  <TextAreaField form={form} name="cTaxDiffReason" label={t('kycProfile.tax.diff')} placeholder={t('kycProfile.tax.diffPh')} required={req.includes('cTaxDiffReason')} />
+                )}
+              </>
             )}
         {askUsInd(s) && <YesNoField form={form} name="cUsInd" label={t('kycProfile.tax.usInd')} required={req.includes('cUsInd')} />}
         {usForms(s).includes('w9') && (

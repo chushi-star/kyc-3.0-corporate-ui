@@ -66,7 +66,8 @@
       "usForms": "US tax forms",
       "yes": "Yes",
       "no": "No",
-      "pending": "pending"
+      "pending": "pending",
+      "taxDiff": "Residence / tax jurisdiction difference"
     },
     "submitted": {
       "title": "Application submitted",

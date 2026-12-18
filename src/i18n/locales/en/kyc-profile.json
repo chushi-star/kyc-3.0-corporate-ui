@@ -28,7 +28,13 @@
       "irsSub": "Download it from the IRS, sign and date it, then upload it here",
       "w8eSub": "This is {{desc}} · {{sub}}",
       "irsLink": "Get the blank {{form}} from irs.gov",
-      "usInd": "Does the company have any other US indicia?"
+      "usInd": "Does the company have any other US indicia?",
+      "item": "Item {{n}}",
+      "remove": "Remove tax residence {{n}}",
+      "add": "If the company also pays tax in another country or region, add it here",
+      "max": "You have added the maximum of {{n}}.",
+      "diff": "If your residence differs from tax jurisdiction(s), please explain",
+      "diffPh": "Tell us why"
     },
     "partner": {
       "type": "Partner type",

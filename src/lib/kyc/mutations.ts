@@ -8,7 +8,7 @@ import type { ResetKind } from './rules';
 import type { KycState, Person } from './types';
 import { ADDR_KEYS } from './address-paste';
 import { CP_SSIC, MOCK_DIR, MOCK_UBO, RAQ } from './data';
-import { company, crrmHigh, crrmOffer, fname, isListed, listedData, me, mockId, needAuthLetter, needInv, needRaq, needs, pKey, slotOk, slots, slotType, titleCase } from './rules';
+import { company, crrmHigh, crrmOffer, ctaxKeys, ctaxN, fname, isListed, listedData, MAX_TAX, me, mockId, needAuthLetter, needInv, needRaq, needs, pKey, slotOk, slots, slotType, titleCase } from './rules';
 import { freshState } from './types';
 
 /** 换资格条件:证明材料和声明重来;只换文件类型:已传的文件作废 */
@@ -451,4 +451,34 @@ export function applyAddrPaste(d: KycState, which: AddrWhich, r: ParsedAddr) {
     vals[keys[part]] = v;
   });
   d.f.pasteVals = vals;
+}
+
+/* ---------------- 税务居住地分组(12-18 D-43) ---------------- */
+
+/** 再加一组税务居住地;已经满 10 组就不加 */
+export function ctaxAdd(d: KycState) {
+  const n = ctaxN(d);
+  if (n >= MAX_TAX)
+    return;
+  d.f.ctaxN = n + 1;
+}
+
+/** 删掉第 i 组,后面的往前挪一位(和 demo9 的 A.ctaxRm 一样,不留空档) */
+export function ctaxRm(d: KycState, i: number) {
+  const n = ctaxN(d);
+  if (n <= 1)
+    return;
+  for (let j = i; j < n; j++) {
+    const a = ctaxKeys(j);
+    const b = ctaxKeys(j + 1);
+    a.forEach((k, x) => {
+      const v = d.f[b[x]];
+      if (v === undefined)
+        delete d.f[k];
+      else
+        d.f[k] = v;
+    });
+  }
+  ctaxKeys(n).forEach(k => delete d.f[k]);
+  d.f.ctaxN = n - 1;
 }

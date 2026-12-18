@@ -3,6 +3,9 @@ import type { KycState, Rfi } from '@/lib/kyc';
 import {
   agreements,
   ccReuse,
+  ctaxCountries,
+  ctaxIdx,
+  ctaxKeys,
   dmy,
   hasUsInd,
   indCk,
@@ -18,6 +21,7 @@ import {
   raqAnswered,
   slots,
   slotType,
+  taxDiff,
   usForms,
 } from '@/lib/kyc';
 import { agreementTitle } from '../hooks/use-agreement-title';
@@ -100,8 +104,9 @@ export function summary(s: KycState, id: string, { t, tx, cn }: SumCtx): SumRow[
         ];
       case 'tax':
         return [
-          [t('kycPost.sum.taxRes'), f.cNoTaxRes ? t('kycPost.sum.none') : f.ctaxCountry ? cn(f.ctaxCountry) : ''],
-          [t('kycPost.sum.tin'), f.ctin],
+          [t('kycPost.sum.taxRes'), f.cNoTaxRes ? t('kycPost.sum.none') : ctaxCountries(s).map(cn).join(' · ')],
+          [t('kycPost.sum.tin'), f.cNoTaxRes ? '' : ctaxIdx(s).map(i => f[ctaxKeys(i)[1]]).filter(Boolean).join(' · ')],
+          ...(taxDiff(s) ? [[t('kycPost.sum.taxDiff'), f.cTaxDiffReason] as SumRow] : []),
           [t('kycPost.sum.usInd'), hasUsInd(s) ? t('kycPost.sum.yes') : t('kycPost.sum.no')],
           [t('kycPost.sum.usForms'), usForms(s).map(k => (k === 'w9' ? 'W-9' : 'W-8BEN-E') + (f[k] ? '' : ` (${t('kycPost.sum.pending')})`)).join(' · ') || t('kycPost.sum.none')],
         ];

@@ -558,8 +558,19 @@ export const usIndicia = (s: KycState) => s.f.coi === 'US' || s.f.ppb === 'US';
 export const askUsInd = (s: KycState) => !usIndicia(s);
 /** 有美国关联迹象:地址在美国,或客户答「有」 */
 export const hasUsInd = (s: KycState) => usIndicia(s) || s.f.cUsInd === 'yes';
-/** 申报的税务居住地含美国 */
-export const usTaxRes = (s: KycState) => !s.f.cNoTaxRes && s.f.ctaxCountry === 'US';
+/* ---------------- 税务居住地:可多组(12-18 D-43) ---------------- */
+/** 一家公司可能在多个辖区同时构成税务居民,最多 10 组(同 Demo 9 的 MAX_TAX) */
+export const MAX_TAX = 10;
+export const ctaxN = (s: KycState) => Math.min(MAX_TAX, Math.max(1, Number(s.f.ctaxN) || 1));
+/** 第 1 组沿用原来的 ctaxCountry / ctin,第 i 组用 ctax{i}Country / ctin{i} —— 老数据不用迁移 */
+export const ctaxKeys = (i: number): [string, string] => i === 1 ? ['ctaxCountry', 'ctin'] : [`ctax${i}Country`, `ctin${i}`];
+export const ctaxIdx = (s: KycState) => Array.from({ length: ctaxN(s) }, (_, i) => i + 1);
+export const ctaxCountries = (s: KycState) => ctaxIdx(s).map(i => s.f[ctaxKeys(i)[0]]).filter(Boolean) as string[];
+/** 12-18(D-44):注册地不在所报的税务辖区里时,要客户写一句原因(cTaxDiffReason) */
+export const taxDiff = (s: KycState) => !s.f.cNoTaxRes && ctaxCountries(s).length > 0 && !!s.f.coi && !ctaxCountries(s).includes(s.f.coi);
+
+/** 申报的税务居住地含美国(任一组即可) */
+export const usTaxRes = (s: KycState) => !s.f.cNoTaxRes && ctaxCountries(s).includes('US');
 /**
  * 企业的美国税表跟着申报的税务居住地走(12-17 决定,不再单问「是不是美国税务居民」,原 usEntity 下线):
  * 税务居住地含美国 → W-9;否则有美国关联迹象 → W-8BEN-E;都不是 → 不要。
@@ -584,7 +595,7 @@ export function required(s: KycState, id: string): string[] {
       ];
     case 'tax':
       // 美国关联迹象一问(地址在美国时不问);税表跟着税务居住地与关联迹象走(同 usForms)
-      return [...(f.cNoTaxRes ? ['cNoTaxResReason'] : ['ctaxCountry', 'ctin']), ...(askUsInd(s) ? ['cUsInd'] : []), ...usForms(s)];
+      return [...(f.cNoTaxRes ? ['cNoTaxResReason'] : ctaxIdx(s).flatMap(ctaxKeys)), ...(taxDiff(s) ? ['cTaxDiffReason'] : []), ...(askUsInd(s) ? ['cUsInd'] : []), ...usForms(s)];
     case 'service':
       return [...(needRaq(s) ? RAQ.map(q => q[0]) : []), ...(needInv(s) ? invNeed(s) : [])];
     case 'addsvc':
