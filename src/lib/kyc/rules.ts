@@ -577,6 +577,31 @@ export const usTaxRes = (s: KycState) => !s.f.cNoTaxRes && ctaxCountries(s).incl
  */
 export const usForms = (s: KycState) => usTaxRes(s) ? ['w9'] : hasUsInd(s) ? ['w8e'] : [];
 
+/* ---------------- 地址格式(12-18 决定) ---------------- */
+
+/**
+ * 地址按 **ISO 20022** 的结构化地址(`PostalAddress`)出格与校验,字段对应:
+ * `TownName` = 城市、`CountrySubDivision` = 州 / 省、`PostCode` = 邮编、`Country` = 国家 / 地区。
+ * 城市一律必填;州 / 省与邮编,该国的地址格式里有这一项就必填(带 `*`),没有就整格不显示、不校验、不上行。
+ * 下面两张是例外表(没列出来的国家默认两项都有),正式版由后端按国家下发,前端不写死。
+ */
+export const ADDR_NO_STATE = ['SG', 'HK', 'MO', 'MC', 'VA', 'SM', 'AD', 'LI', 'GI', 'MT', 'LU', 'BH', 'QA', 'KW', 'BN', 'IS'];
+export const ADDR_NO_POST = ['AO', 'AG', 'AW', 'BS', 'BZ', 'BJ', 'BW', 'BF', 'BI', 'CM', 'CF', 'KM', 'CG', 'CD', 'CK', 'CI', 'DJ', 'DM', 'GQ', 'ER', 'FJ', 'GM', 'GH', 'GD', 'GY', 'HK', 'KI', 'KP', 'LY', 'MO', 'MW', 'ML', 'MR', 'MU', 'MS', 'NR', 'NU', 'PA', 'QA', 'RW', 'KN', 'LC', 'ST', 'SC', 'SL', 'SB', 'SO', 'SR', 'SY', 'TZ', 'TL', 'TK', 'TO', 'TT', 'TV', 'UG', 'AE', 'VU', 'YE', 'ZW'];
+/** 国家还没选时两格都先出,不让地址区空着 */
+export const addrHasState = (c?: string) => !c || !ADDR_NO_STATE.includes(c);
+export const addrHasPost = (c?: string) => !c || !ADDR_NO_POST.includes(c);
+/** 注册地址按注册地判,营业地址按主要经营地判 */
+export const ADDR_FIELDS = {
+  reg: { state: 'regAddrState', city: 'regAddrCity', post: 'regAddrPost' },
+  biz: { state: 'bizState', city: 'bizCity', post: 'bizPost' },
+} as const;
+/** 这个地址区在这个国家下的必填键:城市恒有,州 / 省与邮编按格式表 */
+export function addrReq(which: 'reg' | 'biz', c?: string): string[] {
+  const k = ADDR_FIELDS[which];
+
+  return [...(addrHasState(c) ? [k.state] : []), k.city, ...(addrHasPost(c) ? [k.post] : [])];
+}
+
 /* ---------------- 必填 ---------------- */
 
 export function required(s: KycState, id: string): string[] {
@@ -604,7 +629,7 @@ export function required(s: KycState, id: string): string[] {
       return agreements(s).map(a => a.id);
     case 'company':
       // 英文名、公司类型(Other 要说明)、注册地址第 1 行;营业地址与注册地址不同时再要营业地址第 1 行
-      return ['regNo', 'coName', 'coNameEn', 'incDate', 'coType', ...(f.coType === 'Other' ? ['coTypeOther'] : []), 'regAddr1', ...(f.bizSame === false ? ['bizAddr1'] : [])];
+      return ['regNo', 'coName', 'coNameEn', 'incDate', 'coType', ...(f.coType === 'Other' ? ['coTypeOther'] : []), ...addrReq('reg', f.coi), 'regAddr1', ...(f.bizSame === false ? [...addrReq('biz', f.ppb), 'bizAddr1'] : [])];
     case 'docs':
       // 选了「网站」的那一格缺的是网址(slotOk 认 website),报错要挂在网址框上
       return slots(s).filter(d => !slotOk(s, d)).map(d => slotType(s, d) === 'Website with business nature' ? 'website' : `doc_${d.id}`);

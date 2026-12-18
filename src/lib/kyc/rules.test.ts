@@ -4,7 +4,7 @@ import { parseAddress } from './address-paste';
 import { applyAddrPaste, applyReset, ctaxAdd, ctaxRm, prepUpload, seedCompany, seedDirectors, syncTitle } from './mutations';
 import { QN, qk } from './questionnaire';
 import { OFAC_UBO, PROHIBITED, RAQ, RES_COUNTRIES } from './data';
-import { agrDone, agreements, ctaxCountries, ctaxIdx, ctaxKeys, ctaxN, dirIdOk, dirIdOpt, dirNameOnly, matFileKey, flowIdx, govId, hubsFor, indCk, indOther, materials, MAX_TAX, needContact, needDob, needNat, needRes, needs, needTitle, nextStep, pastedField, peopleReq, pKey, pMissing, pureLegalRep, required, resetLoss, roleOpts, slots, stepId, tasks, taxDiff, uecFormOnCard, usTaxRes } from './rules';
+import { addrHasPost, addrHasState, addrReq, agrDone, agreements, ctaxCountries, ctaxIdx, ctaxKeys, ctaxN, dirIdOk, dirIdOpt, dirNameOnly, matFileKey, flowIdx, govId, hubsFor, indCk, indOther, materials, MAX_TAX, needContact, needDob, needNat, needRes, needs, needTitle, nextStep, pastedField, peopleReq, pKey, pMissing, pureLegalRep, required, resetLoss, roleOpts, slots, stepId, tasks, taxDiff, uecFormOnCard, usTaxRes } from './rules';
 import { freshState } from './types';
 
 describe('清单构成', () => {
@@ -401,5 +401,53 @@ describe('12-18 决定', () => {
     u.f.coi = 'SG';
     u.f.cNoTaxRes = true;
     expect(taxDiff(u)).toBe(false);
+  });
+});
+
+describe('12-18 地址格式（ISO 20022）', () => {
+  it('城市一律必填；州 / 省与邮编按该国有没有这一项判', () => {
+    // 新加坡：没有州 / 省，有邮编
+    expect(addrHasState('SG')).toBe(false);
+    expect(addrHasPost('SG')).toBe(true);
+    expect(addrReq('reg', 'SG')).toEqual(['regAddrCity', 'regAddrPost']);
+    // 香港：两项都没有
+    expect(addrHasState('HK')).toBe(false);
+    expect(addrHasPost('HK')).toBe(false);
+    expect(addrReq('reg', 'HK')).toEqual(['regAddrCity']);
+    // 美国：两项都有
+    expect(addrReq('reg', 'US')).toEqual(['regAddrState', 'regAddrCity', 'regAddrPost']);
+    // 国家还没选：两格都先出
+    expect(addrReq('biz', '')).toEqual(['bizState', 'bizCity', 'bizPost']);
+  });
+
+  it('注册地址按注册地判、营业地址按主要经营地判，都进 required(company)', () => {
+    const s = seedCompany({ c: 'HK' });
+    s.f.coi = 'HK';
+    s.f.ppb = 'US';
+    s.f.bizSame = false;
+    const r = required(s, 'company');
+    // 香港注册：只要城市，不要州 / 省和邮编
+    expect(r).toContain('regAddrCity');
+    expect(r).not.toContain('regAddrState');
+    expect(r).not.toContain('regAddrPost');
+    // 美国经营：州与邮编都要
+    expect(r).toContain('bizState');
+    expect(r).toContain('bizCity');
+    expect(r).toContain('bizPost');
+    // 开关开着时营业地址整段不要
+    const u = seedCompany({ c: 'SG' });
+    u.f.coi = 'SG';
+    expect(required(u, 'company')).not.toContain('bizCity');
+    expect(required(u, 'company')).toContain('regAddrPost');
+  });
+
+  it('智能粘贴不往该国没有的格里填', () => {
+    const s = seedCompany({ c: 'HK' });
+    s.f.coi = 'HK';
+    applyAddrPaste(s, 'reg', { cc: 'HK', state: 'Kowloon', city: 'Hong Kong', post: '999077', l1: '18/F, 1 Harbour Road' });
+    expect(s.f.regAddrCity).toBe('Hong Kong');
+    expect(s.f.regAddr1).toBe('18/F, 1 Harbour Road');
+    expect(s.f.regAddrState).toBeUndefined();
+    expect(s.f.regAddrPost).toBeUndefined();
   });
 });

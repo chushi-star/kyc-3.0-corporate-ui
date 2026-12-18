@@ -8,7 +8,7 @@ import type { ResetKind } from './rules';
 import type { KycState, Person } from './types';
 import { ADDR_KEYS } from './address-paste';
 import { CP_SSIC, MOCK_DIR, MOCK_UBO, RAQ } from './data';
-import { company, crrmHigh, crrmOffer, ctaxKeys, ctaxN, fname, isListed, listedData, MAX_TAX, me, mockId, needAuthLetter, needInv, needRaq, needs, pKey, slotOk, slots, slotType, titleCase } from './rules';
+import { addrHasPost, addrHasState, company, crrmHigh, crrmOffer, ctaxKeys, ctaxN, fname, isListed, listedData, MAX_TAX, me, mockId, needAuthLetter, needInv, needRaq, needs, pKey, slotOk, slots, slotType, titleCase } from './rules';
 import { freshState } from './types';
 
 /** 换资格条件:证明材料和声明重来;只换文件类型:已传的文件作废 */
@@ -443,9 +443,13 @@ export function setReview(d: KycState, v: RevPreset) {
 export function applyAddrPaste(d: KycState, which: AddrWhich, r: ParsedAddr) {
   const keys = ADDR_KEYS[which];
   const vals: Record<string, string> = { ...(d.f.pasteVals ?? {}) };
+  // 12-18：格式表里没有的格不接收值(香港没有州 / 省也没有邮编,粘贴出来也不往里填)
+  const c = which === 'reg' ? d.f.coi : (d.f.ppb ?? d.f.coi);
   (Object.keys(keys) as AddrPart[]).forEach((part) => {
     const v = r[part];
     if (!v)
+      return;
+    if ((part === 'state' && !addrHasState(c)) || (part === 'post' && !addrHasPost(c)))
       return;
     d.f[keys[part]] = v;
     vals[keys[part]] = v;

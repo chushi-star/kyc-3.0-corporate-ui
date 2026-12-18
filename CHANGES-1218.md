@@ -36,3 +36,14 @@
 - 改到的 `.tsx` 只做了语法检查。
 
 **请先跑一遍 `pnpm install && pnpm typecheck && pnpm lint && pnpm test && pnpm build` 再看页面**，`pnpm lint:fix` 会顺手整理格式。
+
+## 补充（12-18 晚）：地址按 ISO 20022 判必填
+
+| 事项 | 改成 |
+| --- | --- |
+| 地址的州 / 省、城市、邮编 | 按 **ISO 20022** 的结构化地址（`PostalAddress`）出格与校验。字段对应：`TownName` = 城市、`CountrySubDivision` = 州 / 省、`PostCode` = 邮编、`Country` = 国家 / 地区。**城市一律必填**；**州 / 省与邮编**，该国地址格式里有这一项就必填（带 `*`），没有就整格不显示、不校验、不上行 |
+| 判哪个国家 | 注册地址按注册地（`coi`），营业地址按主要经营地（`ppb`） |
+| 代码 | `rules.ts` 新增 `ADDR_NO_STATE` / `ADDR_NO_POST` 两张例外表、`addrHasState()` / `addrHasPost()` / `ADDR_FIELDS` / `addrReq()`；`required('company')` 用 `addrReq()` 拼；公司信息页按国家决定出不出这两格，出就带 `*` |
+| 智能粘贴 | `applyAddrPaste()` 不往该国没有的格里填（香港粘出来的州 / 省、邮编直接丢掉） |
+
+两张例外表是**首批**，没列出来的国家默认两项都有；正式版由后端按国家下发，前端不写死。`rules.test.ts` 新增三个用例（按国家出格、注册地与经营地各自判、智能粘贴不越格），**40 个用例全部通过**。

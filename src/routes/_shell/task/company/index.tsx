@@ -7,7 +7,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { AppBadge, ContentCard, FormField, InfoStrip, ReadOnlyValue } from '@/components/common';
 import { Button, Spinner } from '@/components/ui';
-import { CO_TYPES, CP_SSIC, empty, isListed, nextStep, pastedField, prevStep, required, useKycText } from '@/lib/kyc';
+import { addrHasPost, addrHasState, CO_TYPES, CP_SSIC, empty, isListed, nextStep, pastedField, prevStep, required, useKycText } from '@/lib/kyc';
 import { useFieldFx, useKyc, useKycStore } from '@/store';
 import { DateField, FieldRow, FlowPage, Section, SelectField, SwitchField, TextField, UploadField } from '../../components';
 import { useAddressPaste } from '../../components/address-paste';
@@ -244,11 +244,16 @@ function Page() {
           )}
         >
           {regPasteOn && regPaste.panel}
+          {/* 12-18：州 / 省与邮编按注册地的地址格式出格 —— 该国没有这一项就整格不显示 */}
           <FieldRow>
-            <TextField form={form} name="regAddrState" label={t('kycCompany.company.state')} placeholder={t('kycCompany.company.statePh')} badge={pasteTag('regAddrState')} readOnly={locked('regAddrState')} />
+            {addrHasState(f.coi) && (
+              <TextField form={form} name="regAddrState" label={t('kycCompany.company.state')} placeholder={t('kycCompany.company.statePh')} required={req.has('regAddrState')} badge={pasteTag('regAddrState')} readOnly={locked('regAddrState')} />
+            )}
             <TextField form={form} name="regAddrCity" label={t('kycCompany.company.city')} placeholder={t('kycCompany.company.cityPh')} required={req.has('regAddrCity')} readOnly={locked('regAddrCity')} badge={pasteTag('regAddrCity')} />
           </FieldRow>
-          <TextField form={form} name="regAddrPost" label={t('kycCompany.company.post')} placeholder={t('kycCompany.company.postPh')} readOnly={locked('regAddrPost')} badge={pasteTag('regAddrPost')} />
+          {addrHasPost(f.coi) && (
+            <TextField form={form} name="regAddrPost" label={t('kycCompany.company.post')} placeholder={t('kycCompany.company.postPh')} required={req.has('regAddrPost')} readOnly={locked('regAddrPost')} badge={pasteTag('regAddrPost')} />
+          )}
           {([1, 2, 3] as const).map(i => (
             <TextField key={i} form={form} name={`regAddr${i}`} label={t(`kycCompany.company.addrLine${i}`)} required={req.has(`regAddr${i}`)} readOnly={locked(`regAddr${i}`)} badge={pasteTag(`regAddr${i}`)} />
           ))}
@@ -261,11 +266,16 @@ function Page() {
           {f.bizSame === false && (
             <>
               {bizPaste.panel}
+              {/* 12-18：营业地址按主要经营地的地址格式出格 */}
               <FieldRow>
-                <TextField form={form} name="bizState" label={t('kycCompany.company.state')} placeholder={t('kycCompany.company.statePh')} badge={pasteTag('bizState')} />
-                <TextField form={form} name="bizCity" label={t('kycCompany.company.city')} placeholder={t('kycCompany.company.cityPh')} badge={pasteTag('bizCity')} />
+                {addrHasState(f.ppb) && (
+                  <TextField form={form} name="bizState" label={t('kycCompany.company.state')} placeholder={t('kycCompany.company.statePh')} required={req.has('bizState')} badge={pasteTag('bizState')} />
+                )}
+                <TextField form={form} name="bizCity" label={t('kycCompany.company.city')} placeholder={t('kycCompany.company.cityPh')} required={req.has('bizCity')} badge={pasteTag('bizCity')} />
               </FieldRow>
-              <TextField form={form} name="bizPost" label={t('kycCompany.company.post')} placeholder={t('kycCompany.company.postPh')} badge={pasteTag('bizPost')} />
+              {addrHasPost(f.ppb) && (
+                <TextField form={form} name="bizPost" label={t('kycCompany.company.post')} placeholder={t('kycCompany.company.postPh')} required={req.has('bizPost')} badge={pasteTag('bizPost')} />
+              )}
               {([1, 2, 3] as const).map(i => (
                 <TextField key={i} form={form} name={`bizAddr${i}`} label={t(`kycCompany.company.addrLine${i}`)} placeholder={t(`kycCompany.company.bizAddrPh${i}`)} required={req.has(`bizAddr${i}`)} badge={pasteTag(`bizAddr${i}`)} />
               ))}
