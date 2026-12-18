@@ -13,11 +13,11 @@ describe('清单构成', () => {
     expect(tasks(seedCompany({ listed: 'HKEX', c: 'HK' })).map(t => t.id)).not.toContain('docs');
   });
 
-  it('选了服务才有服务要求;命中行业才有晚交的行业问卷', () => {
+  it('选了服务才有服务要求;命中行业才有行业问卷,且不标可晚交(12-18 D-41)', () => {
     const s = seedCompany({ ind: 'V06.01.02', svc: ['dpt'] });
     const ts = tasks(s);
     expect(ts.map(t => t.id)).toEqual(expect.arrayContaining(['service', 'indck']));
-    expect(ts.find(t => t.id === 'indck')?.late).toBe(1);
+    expect(ts.find(t => t.id === 'indck')?.late).toBeUndefined();
   });
 });
 
@@ -274,6 +274,9 @@ describe('12-15 ~ 12-17 决定', () => {
   it('上市公司的关联人与非上市一致:可选 UBO、硬要求含 UBO 与董事证件、董事证件是选填上传位', () => {
     const l = seedCompany({ listed: 'HKEX', c: 'HK' });
     expect(roleOpts(l)).toContain('ubo');
+    // 12-18（D-48）：授权签署人只给填表人本人
+    expect(roleOpts(l, { me: true })).toContain('signatory');
+    expect(roleOpts(l, {})).not.toContain('signatory');
     expect(peopleReq(l).map(r => r.k)).toEqual(expect.arrayContaining(['ubo', 'director', 'signatory']));
     expect(needs(l, { roles: ['ubo'] })).toEqual(expect.arrayContaining(['ID', 'Address']));
     expect(dirIdOpt(l, { id: 'x', roles: ['director'] })).toBe(true);
@@ -290,13 +293,15 @@ describe('12-15 ~ 12-17 决定', () => {
     expect(u.people.some(p => p.roles.includes('ubo'))).toBe(false);
   });
 
-  it('上市申报 UEC:声明表收在 UEC 本人卡片上;材料须知那一行传过就不再要', () => {
+  it('上市申报 UEC:声明表整单一份,收在第一位 UEC 的卡片上(12-18 D-52)', () => {
     const l = seedCompany({ listed: 'HKEX', c: 'HK' });
     l.f.noUbo = true;
     l.people.push({ id: 'u1', name: 'U', email: '', phone: '', own: '', roles: ['uec'] });
-    expect(uecFormOnCard(l, l.people.at(-1)!)).toBe(true);
-    expect(required(l, 'people')).toContain('uecf_u1');
-    l.f.doc_uec = 'uec.pdf';
+    l.people.push({ id: 'u2', name: 'V', email: '', phone: '', own: '', roles: ['uec'] });
+    expect(uecFormOnCard(l, l.people.find(p => p.id === 'u1')!)).toBe(true);
+    // 第二位 UEC 的卡片上不再要一份
+    expect(uecFormOnCard(l, l.people.find(p => p.id === 'u2')!)).toBe(false);
+    expect(required(l, 'people')).toContain('doc_uec');
     expect(required(l, 'people')).not.toContain('uecf_u1');
   });
 

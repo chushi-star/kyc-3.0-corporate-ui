@@ -109,6 +109,7 @@
     },
     "toast": {
       "youSignatory": "You are an authorised signatory for this application",
+      "oneRole": "Keep at least one role",
       "nameRequired": "Name is required",
       "roleRequired": "Choose at least one role",
       "uboOwn": "UBOs own 25% or more",

@@ -162,8 +162,8 @@ function Page() {
       <TextField form={form} name="coName" label={t('kycCompany.company.coName')} required={req.has('coName')} readOnly={locked('coName')} />
       <TextField form={form} name="coNameEn" label={t('kycCompany.company.coNameEn')} placeholder={t('kycCompany.company.coNameEnPh')} required={req.has('coNameEn')} />
       {L && regNo}
-      <DateField form={form} name="incDate" label={t('kycCompany.company.incDate')} required={req.has('incDate')} maxToday />
-      <SelectField form={form} name="coType" label={t('kycCompany.company.coType')} required={req.has('coType')} options={CO_TYPES.map(v => ({ value: v, label: tx(v) }))} />
+      <DateField form={form} name="incDate" label={t('kycCompany.company.incDate')} required={req.has('incDate')} maxToday disabled={locked('incDate')} />
+      <SelectField form={form} name="coType" label={t('kycCompany.company.coType')} required={req.has('coType')} options={CO_TYPES.map(v => ({ value: v, label: tx(v) }))} disabled={locked('coType')} />
       {f.coType === 'Other' && (
         <TextField form={form} name="coTypeOther" label={t('kycCompany.company.coTypeOther')} placeholder={t('kycCompany.company.coTypeOtherPh')} required={req.has('coTypeOther')} />
       )}
@@ -245,7 +245,7 @@ function Page() {
         >
           {regPasteOn && regPaste.panel}
           <FieldRow>
-            <TextField form={form} name="regAddrState" label={t('kycCompany.company.state')} placeholder={t('kycCompany.company.statePh')} badge={pasteTag('regAddrState')} />
+            <TextField form={form} name="regAddrState" label={t('kycCompany.company.state')} placeholder={t('kycCompany.company.statePh')} badge={pasteTag('regAddrState')} readOnly={locked('regAddrState')} />
             <TextField form={form} name="regAddrCity" label={t('kycCompany.company.city')} placeholder={t('kycCompany.company.cityPh')} required={req.has('regAddrCity')} readOnly={locked('regAddrCity')} badge={pasteTag('regAddrCity')} />
           </FieldRow>
           <TextField form={form} name="regAddrPost" label={t('kycCompany.company.post')} placeholder={t('kycCompany.company.postPh')} readOnly={locked('regAddrPost')} badge={pasteTag('regAddrPost')} />

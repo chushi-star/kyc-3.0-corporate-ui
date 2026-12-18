@@ -240,7 +240,7 @@ export function CheckListField({ options, max, exclusive, ...p }: BaseProps & { 
 }
 
 /** 日期:可手打 DD/MM/YYYY 或点日历;状态里存 YYYY-MM-DD(规则层按它解析) */
-export function DateField({ maxToday, ...p }: BaseProps & { maxToday?: boolean }) {
+export function DateField({ maxToday, disabled, ...p }: BaseProps & { maxToday?: boolean; disabled?: boolean }) {
   const toDate = (s: string | undefined) => {
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s ?? '');
 
@@ -258,6 +258,7 @@ export function DateField({ maxToday, ...p }: BaseProps & { maxToday?: boolean }
           onBlur={c.blur}
           invalid={c.invalid}
           max={maxToday ? new Date() : undefined}
+          disabled={disabled}
         />
       )}
     </KField>

@@ -17,6 +17,8 @@ export interface DateInputProps {
   invalid?: boolean;
   onBlur?: () => void;
   className?: string;
+  /** 置灰不可改(如 Corppass 带回来的注册日期) */
+  disabled?: boolean;
 }
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -43,7 +45,7 @@ const dayOf = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).
  * 出生日期这类离今天很远的日子用它 —— 只能点日历的话,50 岁要往回翻 50 年。
  * 打满 8 位才解析;日子不存在或超出 min / max 时标红、不写入(值保持 null)。
  */
-export function DateInput({ value, onChange, id, max, min, invalid, onBlur, className }: DateInputProps) {
+export function DateInput({ value, onChange, id, max, min, invalid, onBlur, className, disabled }: DateInputProps) {
   const { t } = useTranslation();
   const [text, setText] = useState(() => toText(value));
   const [bad, setBad] = useState(false);
@@ -94,6 +96,8 @@ export function DateInput({ value, onChange, id, max, min, invalid, onBlur, clas
         value={text}
         onChange={e => onText(e.target.value)}
         onBlur={onBlur}
+        readOnly={disabled}
+        disabled={disabled}
         aria-invalid={bad || invalid || undefined}
       />
       <InputGroupAddon align="inline-end">
@@ -106,7 +110,7 @@ export function DateInput({ value, onChange, id, max, min, invalid, onBlur, clas
           }}
         >
           <PopoverTrigger asChild>
-            <InputGroupButton size="icon-xs" aria-label={t('common.dateInput.openCalendar')}>
+            <InputGroupButton size="icon-xs" disabled={disabled} aria-label={t('common.dateInput.openCalendar')}>
               <CalendarIcon />
             </InputGroupButton>
           </PopoverTrigger>

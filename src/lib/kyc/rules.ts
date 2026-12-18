@@ -207,7 +207,9 @@ export function tasks(s: KycState): Task[] {
     ...(isListed(s) ? [] : [{ id: 'docs', m: 3 }]),
     { id: 'people', m: 2 },
     { id: 'business', m: 2 },
-    ...(indCk(s) ? [{ id: 'indck', m: 3, late: 1 }] : []),
+    /* 12-18（D-41）：行业问卷必须在提交前完成，不再标可晚交 —— 会上（11-18）定的口径，Demo 9 一致。
+       late 机制本身留着（两段式提交 D-062 仍在），只是现在没有任务用它。 */
+    ...(indCk(s) ? [{ id: 'indck', m: 3 }] : []),
     ...(s.services.length ? [{ id: 'service', m: 2 }] : []),
     ...(s.partner ? [{ id: 'partner', m: 2 }] : []),
     { id: 'tax', m: 1 },
@@ -232,8 +234,10 @@ export interface Agreement { id: string; hub: string; kind: 'client' | 'dpt' | '
 const agrFile = (t: string) => `${t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.pdf`;
 
 /** 清单由 AgentX KYC 按服务 + Onboarding Hub 分到的主体(A1.9)列出,正文由 CRRM 下发;demo 用本地示例 */
+/* 12-18（D-42）：清单按客户申请的服务算,不按审批后可提供的产品重算 ——
+   协议是提交前签的,那时还没有审批结果;改服务只补签新增的那几份。 */
 export function agreements(s: KycState): Agreement[] {
-  const l = offered(s);
+  const l = s.services;
   const r: Agreement[] = hubsFor(s, l).map(h => ({ id: `ag_${h.replace(/\s+/g, '').toLowerCase()}`, hub: h, kind: 'client', v: 'v4.2 · 01 Oct 2026', file: agrFile(`Client Agreement ${h}`) }));
   if (needRaq(s, l))
     r.push({ id: 'ag_dpt', hub: 'DPT', kind: 'dpt', v: 'v2.1 · 15 Sep 2026', file: agrFile('DPT Service Agreement') });
@@ -257,6 +261,11 @@ export const coiOk = (s: KycState) => !!(s.f.coFromReg || s.f.doc_coi);
 export interface DocSlot { id: string; opts?: string[] }
 
 /** 每格按优先顺序任一即可 */
+/* 12-18（D-46）：注册证书只有新加坡(BizFile,含 Corppass 取回的)才列明股东与董事,
+   才能充当股权证明 / 董事证明;其他国家的注册证书没有这些内容,不进这两格的可选项。 */
+const coiLists = (s: KycState) => s.f.coi === 'SG' || !!s.f.coFromCp;
+const noCoi = (s: KycState, a: string[]) => coiLists(s) ? a : a.filter(x => x !== 'Certificate of Incorporation');
+
 export function slots(s: KycState): DocSlot[] {
   const f = s.f;
 
@@ -266,8 +275,8 @@ export function slots(s: KycState): DocSlot[] {
        注册证书 + 在职证明书 + 股东名册是 L1 用来核「确实 50% 以上由那家上市公司持有」的依据。 */
     ...(f.listcoParent
       ? [{ id: 'incum' }, { id: 'shreg' }]
-      : [{ id: 'own', opts: ['Certificate of Incorporation', 'Certificate of Incumbency', 'Memorandum and Articles of Association', 'Shareholder Register', 'Shareholder Structure Chart'] }]),
-    { id: 'dir', opts: ['Certificate of Incorporation', 'Certificate of Incumbency', 'Memorandum and Articles of Association', 'Director Register'] },
+      : [{ id: 'own', opts: noCoi(s, ['Certificate of Incorporation', 'Certificate of Incumbency', 'Memorandum and Articles of Association', 'Shareholder Register', 'Shareholder Structure Chart']) }]),
+    { id: 'dir', opts: noCoi(s, ['Certificate of Incorporation', 'Certificate of Incumbency', 'Memorandum and Articles of Association', 'Director Register']) },
     /* Company status 这一格已删:良好存续 / 银行流水 / 审计报告由 CSG 自己到登记库查,不让客户交 */
     { id: 'nature', opts: ['Website with business nature', 'Declaration of business contracts', 'Business plan'] },
     ...(f.noUbo && !f.listcoParent ? [{ id: 'uec' }] : []),
@@ -421,7 +430,9 @@ export const pKey = (p: Pick<Person, 'id'>, x: Need) => `${x === 'ID' ? 'pid_' :
 export const dirIdGot = (s: KycState, p: Pick<Person, 'id' | 'me'>) => p.me ? !!(s.f.pid_me || s.done.identity) : !!s.f[pKey(p, 'ID')];
 export const dirIdOpt = (s: KycState, p: Pick<Person, 'id' | 'roles'>) => p.roles.includes('director') && !needs(s, p).includes('ID');
 /** 12-17:上市申报 UEC 时没有公司文件模块,UEC 声明表收在 UEC 本人的卡片上(模板同非上市);材料须知那一行传过就算 */
-export const uecFormOnCard = (s: KycState, p: Pick<Person, 'roles'>) => isListed(s) && !!s.f.noUbo && p.roles.includes('uec') && !s.f.doc_uec;
+/* 12-18 决定（D-52）：UEC 声明表整单一份,不是每位 UEC 一份。
+   上市公司没有公司文件模块,这一份收在第一位 UEC 的卡片上,字段用整单共用的 doc_uec。 */
+export const uecFormOnCard = (s: KycState, p: Pick<Person, 'roles' | 'id'>) => isListed(s) && !!s.f.noUbo && p.roles.includes('uec') && s.people.find(x => x.roles.includes('uec'))?.id === p.id;
 export const dirIdOk = (s: KycState) => s.people.some(p => p.roles.includes('director') && (p.me || dirIdGot(s, p)));
 
 /** 每项要求的已提供材料:[要求, 已提供内容 | null] */
@@ -513,13 +524,18 @@ export function peopleReq(s: KycState): PeopleReq[] {
 
   return r;
 }
-/** 可选角色:上市与非上市一样(12-16);UEC 只在声明无 UBO 时出现,声明了无 UBO 就没有 UBO */
-export function roleOpts(s: KycState): Role[] {
+/**
+ * 可选角色:上市与非上市一样(12-16);UEC 只在声明无 UBO 时出现,声明了无 UBO 就没有 UBO。
+ * 12-18（D-49）：勾了「50% 及以上由上市公司持有」也不再出现 UBO —— 这条路免的就是识别 UBO。
+ * 12-18（D-48）：授权签署人只能是填表人本人(会上 11-18 定),别人的卡片上不出现这个角色。
+ */
+export function roleOpts(s: KycState, p?: Pick<Person, 'me'>): Role[] {
   const all: Role[] = ['director', 'ubo', 'uec', 'signatory', 'legalrep'];
 
   return all
     .filter(r => r !== 'uec' || s.f.noUbo)
-    .filter(r => !(r === 'ubo' && s.f.noUbo));
+    .filter(r => !(r === 'ubo' && (s.f.noUbo || s.f.listcoParent)))
+    .filter(r => r !== 'signatory' || !p || !!p.me);
 }
 
 /** 本人核验要不要活体(取决于本人的角色要求) */
@@ -563,7 +579,7 @@ export function required(s: KycState, id: string): string[] {
       return [
         ...s.people.filter(p => !byLink(p)).flatMap(p => needs(s, p).filter(x => x !== 'Liveness').map(x => p.me && x === 'Address' ? 'mePoa' : pKey(p, x))),
         ...s.people.filter(p => needAuthLetter(p)).map(p => `auth_${p.id}`),
-        ...s.people.filter(p => uecFormOnCard(s, p)).map(p => `uecf_${p.id}`),
+        ...(s.people.some(p => uecFormOnCard(s, p)) ? ['doc_uec'] : []),
         ...ccReq(s),
       ];
     case 'tax':

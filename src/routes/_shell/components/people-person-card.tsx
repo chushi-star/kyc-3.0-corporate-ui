@@ -96,6 +96,12 @@ export function PersonCard({ person: p, form, contactErr, onContactFix, onMeIdUp
 
       return;
     }
+    // 12-18（D-50）：每个人至少保留一个角色,取消不到零
+    if (p.roles.includes(r) && p.roles.length === 1) {
+      toast.info(t('kycPeople.toast.oneRole'));
+
+      return;
+    }
     // 角色一变,「职位」按角色回填(客户改过的不覆盖,12-16 决定)
     update((d) => {
       const q = d.people.find(x => x.id === p.id);
@@ -191,7 +197,7 @@ export function PersonCard({ person: p, form, contactErr, onContactFix, onMeIdUp
 
       <FormField label={t('kycPeople.sheet.role')} required>
         <div className="flex flex-wrap gap-2">
-          {roleOpts(s).map((r) => {
+          {roleOpts(s, p).map((r) => {
             const on = p.roles.includes(r);
 
             return (
@@ -257,7 +263,7 @@ export function PersonCard({ person: p, form, contactErr, onContactFix, onMeIdUp
 
       {/* 12-17:上市申报 UEC 没有公司文件模块,UEC 声明表收在 UEC 本人的卡片上 */}
       {uecFormOnCard(s, p) && (
-        <UploadField form={form} name={`uecf_${p.id}`} label={t('kyc.slot.uec.name')} hint={t('kycPeople.uecFormHint')} required={req.includes(`uecf_${p.id}`)} />
+        <UploadField form={form} name="doc_uec" label={t('kyc.slot.uec.name')} hint={t('kycPeople.uecFormHint')} required={req.includes('doc_uec')} />
       )}
 
       {/* 字段:直接在卡片上改,值从证件 / 年报 / 名册读到的照样显示,可以改 */}

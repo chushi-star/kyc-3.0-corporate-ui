@@ -109,6 +109,7 @@
     },
     "toast": {
       "youSignatory": "您是本次申请的授权签署人",
+      "oneRole": "每个人至少保留一个角色",
       "nameRequired": "请填写姓名",
       "roleRequired": "请至少选择一个角色",
       "uboOwn": "最终受益人持股 25% 或以上",
