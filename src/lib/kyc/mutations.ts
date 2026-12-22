@@ -74,12 +74,14 @@ export function applyReset(d: KycState, kind: ResetKind, v?: string) {
       p.roles = p.roles.filter(r => r !== 'ubo' && r !== 'uec');
     });
     d.people = d.people.filter(p => p.me || p.roles.length);
-    ['own', 'incum', 'shreg', 'uec'].forEach((id) => {
+    // 12-22:「50% 及以上由上市公司持有」不影响公司文件:股权证明保留,公司文件不重开
+    (kind === 'noUbo' ? ['own', 'uec'] : ['uec']).forEach((id) => {
       delete f[`doc_${id}`];
       delete d.files[`doc_${id}`];
     });
     delete f.uboX;
-    d.done.docs = false;
+    if (kind === 'noUbo')
+      d.done.docs = false;
     d.done.people = false;
   }
 }

@@ -108,14 +108,6 @@
         "name": "Certificate of Incorporation",
         "sub": "Date, place, type, registration no., legal name, address"
       },
-      "incum": {
-        "name": "Certificate of Incumbency",
-        "sub": "Dated within 3 months · showing the listed parent as shareholder"
-      },
-      "shreg": {
-        "name": "Shareholder Register",
-        "sub": "Showing the listed parent holding 50% or more"
-      },
       "own": {
         "name": "Ownership (UBO)",
         "sub": ""

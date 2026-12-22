@@ -451,3 +451,34 @@ describe('12-18 地址格式（ISO 20022）', () => {
     expect(s.f.regAddrPost).toBeUndefined();
   });
 });
+
+describe('12-22:「50% 及以上由上市公司持有」不影响公司文件', () => {
+  it('勾选前后公司文件槽位一致,已传的保留,公司文件不重开', () => {
+    const s = seedCompany({ c: 'HK' });
+    s.f.coi = 'HK';
+    const before = slots(s);
+    s.f.doc_own = 'register.pdf';
+    s.done.docs = true;
+    s.people.push({ id: 'u9', name: 'U', email: '', phone: '', own: '60', roles: ['ubo'] });
+    expect(resetLoss(s, 'listcoParent').some(x => x.kind === 'file')).toBe(false);
+    applyReset(s, 'listcoParent');
+    expect(slots(s)).toEqual(before);
+    expect(s.f.doc_own).toBe('register.pdf');
+    expect(s.done.docs).toBe(true);
+    // 只免识别 UBO:UBO 摘掉,材料须知不列 UBO 证件
+    expect(s.people.some(p => p.roles.includes('ubo'))).toBe(false);
+    expect(materials(s).map(x => matFileKey(x))).toContain('doc_own');
+    expect(materials(s).map(x => matFileKey(x))).not.toContain('mUboId');
+  });
+
+  it('原先申报了 UEC 的,勾选后去掉 UEC 声明表', () => {
+    const s = seedCompany({ c: 'HK' });
+    applyReset(s, 'noUbo');
+    expect(slots(s).map(x => x.id)).toContain('uec');
+    s.f.doc_uec = 'uec.pdf';
+    applyReset(s, 'listcoParent');
+    expect(s.f.noUbo).toBe(false);
+    expect(s.f.doc_uec).toBeUndefined();
+    expect(slots(s).map(x => x.id)).not.toContain('uec');
+  });
+});

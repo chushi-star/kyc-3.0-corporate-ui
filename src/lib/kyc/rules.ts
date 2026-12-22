@@ -133,7 +133,8 @@ export function resetLoss(s: KycState, kind: ResetKind): LossItem[] {
     const o = s.people.filter(x => x.roles.some(y => y === 'ubo' || y === 'uec'));
     if (o.length)
       r.push({ kind: 'owners', uec: !!f.noUbo, names: o.map(x => x.name) });
-    ['own', 'incum', 'shreg', 'uec'].forEach((id) => {
+    // 12-22:「50% 及以上由上市公司持有」不影响公司文件,已传的保留;只有原先申报了 UEC 时才去掉 UEC 声明表
+    (kind === 'noUbo' ? ['own', 'uec'] : ['uec']).forEach((id) => {
       if (f[`doc_${id}`])
         r.push({ kind: 'file', name: String(f[`doc_${id}`]) });
     });
@@ -271,11 +272,8 @@ export function slots(s: KycState): DocSlot[] {
 
   return [
     { id: 'coi' },
-    /* 母公司为上市公司:A2.2.1 免的是识别 UBO 这件事,不是免交文件 ——
-       注册证书 + 在职证明书 + 股东名册是 L1 用来核「确实 50% 以上由那家上市公司持有」的依据。 */
-    ...(f.listcoParent
-      ? [{ id: 'incum' }, { id: 'shreg' }]
-      : [{ id: 'own', opts: noCoi(s, ['Certificate of Incorporation', 'Certificate of Incumbency', 'Memorandum and Articles of Association', 'Shareholder Register', 'Shareholder Structure Chart']) }]),
+    /* 12-22 决定:勾了「50% 及以上由上市公司持有」只免识别 UBO,公司文件不变,股权证明照常交(任选一份) */
+    { id: 'own', opts: noCoi(s, ['Certificate of Incorporation', 'Certificate of Incumbency', 'Memorandum and Articles of Association', 'Shareholder Register', 'Shareholder Structure Chart']) },
     { id: 'dir', opts: noCoi(s, ['Certificate of Incorporation', 'Certificate of Incumbency', 'Memorandum and Articles of Association', 'Director Register']) },
     /* Company status 这一格已删:良好存续 / 银行流水 / 审计报告由 CSG 自己到登记库查,不让客户交 */
     { id: 'nature', opts: ['Website with business nature', 'Declaration of business contracts', 'Business plan'] },
@@ -789,7 +787,10 @@ export function materials(s: KycState): MatItem[] {
     r.push({ k: 'slot', id: 'uec' });
   r.push({ k: 'selfId' });
   // 12-16 / 12-17:上市也识别 UBO、也先收一位董事的证件
-  r.push({ k: 'uboId' }, { k: 'dirId' });
+  // 12-22:勾了「50% 及以上由上市公司持有」时不识别 UBO,也就不列 UBO 证件
+  if (!b.f.listcoParent)
+    r.push({ k: 'uboId' });
+  r.push({ k: 'dirId' });
   if (!hkOnly(b))
     r.push({ k: 'poa' });
   r.push({ k: 'auth', cond: true });

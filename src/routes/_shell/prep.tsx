@@ -162,7 +162,7 @@ function useMatText(x: MatItem): { name: React.ReactNode; desc: React.ReactNode;
     case 'dirId':
       return { name: t(`kycStart.prep.${x.k}.name`), desc: t(`kycStart.prep.${x.k}.desc`), cond: '' };
     case 'poa':
-      return { name: t('kycStart.prep.poa.name'), desc: t(listed ? 'kycStart.prep.poa.descListed' : 'kycStart.prep.poa.desc'), cond: '' };
+      return { name: t('kycStart.prep.poa.name'), desc: t(listed || s.f.listcoParent ? 'kycStart.prep.poa.descListed' : 'kycStart.prep.poa.desc'), cond: '' };
     case 'auth':
       return { name: t('kycStart.prep.auth.name'), desc: t('kycStart.prep.auth.desc'), cond: t(listed ? 'kycStart.prep.cond.notDirector' : 'kycStart.prep.cond.notDirectorOrUbo') };
     case 'inv':

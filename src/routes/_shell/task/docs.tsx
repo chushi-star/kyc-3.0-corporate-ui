@@ -167,7 +167,7 @@ function SlotCard({ s, d, form, required: req, onType }: { s: KycState; d: DocSl
         </div>
       )}
       {body}
-      {d.id === 'own' && ok && <UboBox />}
+      {d.id === 'own' && ok && !f.listcoParent && <UboBox />}
     </ContentCard>
   );
 }
