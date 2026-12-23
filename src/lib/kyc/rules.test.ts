@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Person } from './types';
 import { parseAddress } from './address-paste';
-import { applyAddrPaste, applyReset, ctaxAdd, ctaxRm, prepUpload, seedCompany, seedDirectors, syncTitle } from './mutations';
+import { applyAddrPaste, applyReset, ctaxAdd, ctaxRm, prepUpload, removePerson, seedCompany, seedDirectors, syncTitle } from './mutations';
 import { QN, qk } from './questionnaire';
 import { OFAC_UBO, PROHIBITED, RAQ, RES_COUNTRIES } from './data';
 import { addrHasPost, addrHasState, addrReq, agrDone, agreements, ctaxCountries, ctaxIdx, ctaxKeys, ctaxN, dirIdOk, dirIdOpt, dirNameOnly, matFileKey, flowIdx, govId, hubsFor, indCk, indOther, materials, MAX_TAX, needContact, needDob, needNat, needRes, needs, needTitle, nextStep, pastedField, peopleReq, pKey, pMissing, pureLegalRep, required, resetLoss, roleOpts, slots, stepId, tasks, taxDiff, uecFormOnCard, usTaxRes } from './rules';
@@ -9,7 +9,9 @@ import { freshState } from './types';
 
 describe('清单构成', () => {
   it('非上市有公司文件;上市没有,换成董事与签署人', () => {
-    expect(tasks(seedCompany()).map(t => t.id)).toEqual(['company', 'docs', 'people', 'business', 'tax', 'declare']);
+    // 12-23:默认场景的 V07.01(软件)命中数字服务问卷，所以有 indck;没命中的行业(V02)没有
+    expect(tasks(seedCompany()).map(t => t.id)).toEqual(['company', 'docs', 'people', 'business', 'indck', 'tax', 'declare']);
+    expect(tasks(seedCompany({ ind: 'V02.04.01' })).map(t => t.id)).toEqual(['company', 'docs', 'people', 'business', 'tax', 'declare']);
     expect(tasks(seedCompany({ listed: 'HKEX', c: 'HK' })).map(t => t.id)).not.toContain('docs');
   });
 
@@ -29,11 +31,17 @@ describe('行业(分册第 11 版)与禁止国家(A1.5 新版)', () => {
     return s;
   };
 
-  it('问卷触发:V02 全部、V06 除 .99、V10 全部;V20 控股公司不触发', () => {
-    expect(indCk(at('V02', 'V02.05'))?.q).toBe('b2b');
+  it('问卷触发(12-23):按 L2 码分 6 组;V02、V06.99、V20 不触发', () => {
+    expect(indCk(at('V03', 'V03.02'))?.q).toBe('dig');
+    expect(indCk(at('V01', 'V01.06'))?.q).toBe('dig');
+    expect(indCk(at('V07', 'V07.01'))?.q).toBe('dig');
+    expect(indCk(at('V11', 'V11.01'))?.q).toBe('rob');
+    expect(indCk(at('V13', 'V13.03'))?.q).toBe('com');
     expect(indCk(at('V06', 'V06.07'))?.q).toBe('fi');
+    expect(indCk(at('V10', 'V10.05'))?.q).toBe('mine');
+    expect(indCk(at('V10', 'V10.03'))?.q).toBe('dax');
+    expect(indCk(at('V02', 'V02.05'))).toBeUndefined();
     expect(indCk(at('V06', 'V06.99'))).toBeUndefined();
-    expect(indCk(at('V10', 'V10.03'))?.q).toBe('w3');
     expect(indCk(at('V20', 'V20.01'))).toBeUndefined();
   });
 
@@ -58,7 +66,8 @@ describe('材料须知', () => {
     const must = m.filter(x => !x.cond).map(x => x.k === 'slot' ? x.id : x.k);
     const maybe = m.filter(x => x.cond).map(x => x.k === 'slot' ? x.id : x.k);
     expect(must).toEqual(['coi', 'nature', 'selfId', 'uboId', 'dirId', 'poa']);
-    expect(maybe).toEqual(['own', 'dir', 'auth']);
+    // 数字服务问卷里「社区准则」「知识产权政策」两份选 Yes 才要，标条件
+    expect(maybe).toEqual(['own', 'dir', 'auth', 'qup', 'qup']);
   });
 
   it('清单不随后面交了什么而缩短;上市公司不列公司文件,但 UBO / 董事证件照列(12-16 / 12-17)', () => {
@@ -107,10 +116,13 @@ describe('必填集', () => {
   });
 
   it('行业问卷有必填集(按问卷题库递归收)', () => {
-    const s = seedCompany({ ind: 'V02.04.01' });
+    const s = seedCompany({ ind: 'V03.02.01' });
     const r = required(s, 'indck');
-    expect(r.length).toBeGreaterThan(0);
-    expect(r).toContain(qk('b2b', 'declOk'));
+    expect(r).toHaveLength(12);
+    expect(r).toContain(qk('dig', 'declOk'));
+    // 挖矿:3 题必答 + 佐证上传 + 声明;题下的辖区名单是说明，不进必填
+    const m = seedCompany({ ind: 'V10.05.01' });
+    expect(required(m, 'indck')).toEqual([qk('mine', 's0_site'), qk('mine', 's0_pool'), qk('mine', 's0_jur'), qk('mine', 's0_evid'), qk('mine', 'declOk')]);
   });
 });
 
@@ -178,10 +190,10 @@ describe('12-14 决定', () => {
     expect(RES_COUNTRIES.filter(c => c[0].startsWith('PS'))).toEqual([['PS', 'Palestine']]);
   });
 
-  it('FI 自用判定按新增的那一题,不再从开户目的推断', () => {
-    expect(QN.fi.sec[0].qs[0].id).toBe('selfuse');
-    expect(QN.fi.scope?.({ q_fi_s0_selfuse: 'yes' })).toEqual([0, 1, 2, 9]);
-    expect(QN.fi.scope?.({ q_fi_s0_selfuse: 'no' })).toBeNull();
+  it('FI 问卷(12-23):10 题不分板块 + 3 格佐证文件', () => {
+    expect(QN.fi.num).toBe('flat');
+    expect(QN.fi.sec[0].qs).toHaveLength(10);
+    expect(QN.fi.docs?.map(d => d.id)).toEqual(['docAml', 'docLic', 'docRisk']);
   });
 
   it('风险认知评估第 3 题用合规原文', () => {
@@ -217,7 +229,7 @@ describe('12-14 决定', () => {
   it('材料须知:每一条都有自己的上传槽位,传完归位并读件', () => {
     const s = seedCompany();
     // 每一行都给得出一个 key
-    expect(materials(s).map(x => matFileKey(x))).toEqual(['doc_coi', 'doc_own', 'doc_dir', 'doc_nature', 'pid_me', 'mUboId', 'mDirId', 'mPoa', 'mAuth']);
+    expect(materials(s).map(x => matFileKey(x))).toEqual(['doc_coi', 'doc_own', 'doc_dir', 'doc_nature', 'pid_me', 'mUboId', 'mDirId', 'mPoa', 'mAuth', 'qup_Communityguidelines', 'qup_IPcopyrightinfringementp']);
     // 注册证书:就地读出公司资料(预置场景默认走了 Corppass,那时不读件,这里先清掉来源)
     delete s.f.coSrc;
     prepUpload(s, 'doc_coi', { name: 'coi.pdf', size: 1 });
@@ -480,5 +492,24 @@ describe('12-22:「50% 及以上由上市公司持有」不影响公司文件', 
     expect(s.f.noUbo).toBe(false);
     expect(s.f.doc_uec).toBeUndefined();
     expect(slots(s).map(x => x.id)).not.toContain('uec');
+  });
+});
+
+describe('12-23 决定', () => {
+  it('删除人员：连同为他上传的材料一起去掉;本人删不掉', () => {
+    const s = seedCompany();
+    s.people.push({ id: 'p9', name: 'Lee', email: '', phone: '', own: '', roles: ['director'] });
+    prepUpload(s, 'pid_p9', { name: 'lee.pdf', size: 1 });
+    removePerson(s, 'p9');
+    expect(s.people.some(p => p.id === 'p9')).toBe(false);
+    expect(s.f.pid_p9).toBeUndefined();
+    expect(s.files.pid_p9).toBeUndefined();
+    s.people.unshift({ id: 'me', me: true, name: 'You', email: '', phone: '', own: '', roles: ['signatory'] });
+    removePerson(s, 'me');
+    expect(s.people.some(p => p.me)).toBe(true);
+  });
+
+  it('企业业务画像不再收「上述来源合计金额」', () => {
+    expect(required(seedCompany(), 'business')).not.toContain('sofAmt');
   });
 });

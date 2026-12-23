@@ -86,6 +86,17 @@ export function applyReset(d: KycState, kind: ResetKind, v?: string) {
   }
 }
 
+/** 12-23:删除一个人(本人不能删):资料连同为他上传的材料一起去掉。调用方已让客户确认过 */
+export function removePerson(d: KycState, id: string) {
+  if (d.people.find(p => p.id === id)?.me)
+    return;
+  d.people = d.people.filter(p => p.id !== id);
+  Object.keys(d.f).filter(k => k.endsWith(`_${id}`)).forEach((k) => {
+    delete d.f[k];
+    delete d.files[k];
+  });
+}
+
 /** 本人总在人员名单第一位;没有就补上(默认是授权签署人) */
 export function ensureMe(d: KycState) {
   if (me(d))
@@ -333,7 +344,6 @@ export function seedCompany(o: ScenarioOptions = {}): KycState {
   Object.assign(d.f, { nationality: c }, nat, {
     tradeAmt: '100,001 - 500,000',
     tradeFreq: '1 to 10',
-    sofAmt: '500,001 - 1,000,000',
     raq1: 'a',
     raq2: 'a',
     raq3: 'c',

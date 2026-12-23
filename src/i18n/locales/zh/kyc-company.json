@@ -71,7 +71,12 @@
       "usingAbove": "沿用上面那份文件",
       "uploadAbove": "在上面传一次即可，这一项也一并覆盖。",
       "activityVia": "{{nature}} · 已通过 Corppass 验证",
-      "listTitle": "所需文件"
+      "listTitle": "所需文件",
+      "uploadAllHint": "一次最多 {{max}} 份。再次上传是追加，已归好的不受影响。",
+      "unsortedTitle": "未识别",
+      "unsortedHint": "请为每份文件选择它属于哪一项，或删除。",
+      "unsortedDel": "删除",
+      "unsortedPick": "选择文件类型"
     },
     "ownership": {
       "title": "公司所有权",

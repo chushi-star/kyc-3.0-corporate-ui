@@ -1,11 +1,12 @@
 import type { StepForm } from '../hooks/use-step-form';
 import type { Need, Person, PersonField, Role } from '@/lib/kyc';
-import { AlertTriangleIcon, CheckIcon, ClockIcon, ShieldCheckIcon, Trash2Icon } from 'lucide-react';
+import { AlertTriangleIcon, CheckIcon, ClockIcon, ShieldCheckIcon, Trash2Icon, XIcon } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { AppBadge, ContentCard, DateInput, FormField, Select, UserAvatar } from '@/components/common';
+import { AppBadge, ConfirmDialog, ContentCard, DateInput, FormField, Select, UserAvatar } from '@/components/common';
 import { Alert, AlertDescription, Button, Input, InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui';
-import { ageOf, byLink, dirIdOpt, needAuthLetter, needContact, needDob, needNat, needRes, needs, needTitle, OFAC_UBO, parseD, personStatus, pKey, pMissing, required, RES_COUNTRIES, roleOpts, syncTitle, uecFormOnCard } from '@/lib/kyc';
+import { ageOf, byLink, dirIdOpt, needAuthLetter, needContact, needDob, needNat, needRes, needs, needTitle, OFAC_UBO, parseD, personStatus, pKey, pMissing, removePerson, required, RES_COUNTRIES, roleOpts, syncTitle, uecFormOnCard } from '@/lib/kyc';
 import { useCountryName } from '@/lib/use-country-name';
 import { cn } from '@/lib/utils';
 import { useKyc, useKycStore } from '@/store';
@@ -36,6 +37,7 @@ export function PersonCard({ person: p, form, contactErr, onContactFix, onMeIdUp
   const { t } = useTranslation();
   const s = useKyc();
   const update = useKycStore(st => st.update);
+  const [askDel, setAskDel] = useState(false);
   const go = useGo();
   const countryName = useCountryName();
   const req = required(s, 'people');
@@ -157,7 +159,7 @@ export function PersonCard({ person: p, form, contactErr, onContactFix, onMeIdUp
   const docsSentence = docList.length > 1 ? t('kycPeople.and', { a: docList.slice(0, -1).join(', '), b: docList.at(-1) }) : (docList[0] ?? '');
 
   return (
-    <ContentCard className="flex flex-col gap-4 p-4">
+    <ContentCard className="group flex flex-col gap-4 p-4">
       <div className="flex items-center gap-3">
         <UserAvatar name={name} size="lg" />
         <div className="flex min-w-0 flex-1 flex-col">
@@ -168,23 +170,37 @@ export function PersonCard({ person: p, form, contactErr, onContactFix, onMeIdUp
           </div>
           <span className="typo-caption text-(--muted)">{p.roles.map(roleLabel).join(' · ')}</span>
         </div>
-        {p.add && (
+        {/* 12-23:除本人外每个人都能删 —— 鼠标悬浮在卡片上时右上角出现 ×(窄屏 / 触屏常显),点了先二次确认 */}
+        {!p.me && (
           <Button
             variant="ghost"
             size="icon"
-            className="text-(--danger)"
+            className="self-start text-(--muted) opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 hover:text-(--danger) @max-3xl:opacity-100"
             aria-label={t('kycPeople.remove')}
-            onClick={() => {
-              update((d) => {
-                d.people = d.people.filter(x => x.id !== p.id);
-              });
-              toast.success(t('kycPeople.toast.removed', { name: firstName(p.name) }));
-            }}
+            title={t('kycPeople.remove')}
+            onClick={() => setAskDel(true)}
           >
-            <Trash2Icon />
+            <XIcon />
           </Button>
         )}
       </div>
+
+      <ConfirmDialog
+        open={askDel}
+        onOpenChange={setAskDel}
+        icon={<Trash2Icon />}
+        tone="danger"
+        title={t('kycPeople.delAsk.title', { name: p.name || t('kycPeople.delAsk.newPerson') })}
+        description={t('kycPeople.delAsk.body')}
+        confirmLabel={t('kycPeople.remove')}
+        confirmVariant="destructive"
+        cancelLabel={t('kycPeople.delAsk.cancel')}
+        onConfirm={() => {
+          setAskDel(false);
+          update(d => removePerson(d, p.id));
+          toast.success(t('kycPeople.toast.removed', { name: firstName(p.name) }));
+        }}
+      />
 
       {miss.length > 0 && (
         <Alert variant="warning">

@@ -1,10 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { useMount } from 'ahooks';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { InfoStrip } from '@/components/common';
 import { Button } from '@/components/ui';
-import { indCk, nextStep, prevStep, qDefaults, QN, qReq, useKycText } from '@/lib/kyc';
+import { indCk, nextStep, prevStep, QN, qReq, useKycText } from '@/lib/kyc';
 import { useKyc, useKycStore } from '@/store';
 import { FlowPage } from '../components/flow-page';
 import { ServiceQuestionnaire } from '../components/service-questionnaire';
@@ -18,7 +17,7 @@ export const Route = createFileRoute('/_shell/task/indck')({
 const ROUTE = 'task/indck';
 
 /**
- * 行业问卷(A3.2 Additional onboarding checklist):按行业(indCk)选一份题库,全部题型由 ServiceQuestionnaire 渲染。
+ * 行业问卷(A3.2 Additional onboarding checklist):按 L2 行业码(indCk)选一份题库(12-23 起 6 组),全部题型由 ServiceQuestionnaire 渲染。
  * 这一项可以晚交(late):不拦整份申请的提交,提交后转补充资料;那时从状态页进来,`ret = 'status'`,存完回状态页。
  */
 function IndustryQuestionnaire() {
@@ -30,7 +29,7 @@ function IndustryQuestionnaire() {
   const ck = indCk(s);
   const Q = ck ? QN[ck.q] : undefined;
 
-  const { form, submit, resync } = useStepForm({
+  const { form, submit } = useStepForm({
     required: (st) => {
       const c = indCk(st);
 
@@ -45,21 +44,6 @@ function IndustryQuestionnaire() {
       go(ret || nextStep(useKycStore.getState().s, ROUTE));
       toast.success(t('kyc.common.saved'));
     },
-  });
-
-  // 进入问卷时把已知信息预填进去(只填空值)
-  useMount(() => {
-    const st = useKycStore.getState().s;
-    const c = indCk(st);
-    if (!c || !QN[c.q])
-      return;
-    const def = qDefaults(st, c.q);
-    if (!Object.keys(def).length)
-      return;
-    update((d) => {
-      Object.assign(d.f, def);
-    });
-    resync();
   });
 
   return (
@@ -85,7 +69,6 @@ function IndustryQuestionnaire() {
             <div className="flex flex-col gap-4">
               <div className="flex flex-col gap-1">
                 <h2 className="typo-h4 font-semibold text-(--text)">{ck ? tx(ck.t) : ''}</h2>
-                <p className="typo-body text-(--muted)">{t('kycService.q.checklistRef', { ref: ck?.ref ?? '' })}</p>
               </div>
               <InfoStrip>{t('kycService.q.comingSoon')}</InfoStrip>
             </div>

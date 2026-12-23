@@ -152,6 +152,12 @@
     },
     "listSep": ", ",
     "dirIdOptHint": "Optional — we only need one director’s ID, whichever you choose",
-    "uecFormHint": "Use our template, signed by a director"
+    "uecFormHint": "Use our template, signed by a director",
+    "delAsk": {
+      "title": "Remove {{name}}?",
+      "newPerson": "New person",
+      "body": "Their details and any documents uploaded for them will be removed.",
+      "cancel": "Cancel"
+    }
   }
 }

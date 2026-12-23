@@ -127,7 +127,7 @@
     },
     "loss": {
       "intro": "This change clears what you already provided:",
-      "hint": "We'll take you back to redo these steps. Everything else you've filled in stays.",
+      "hint": "These steps will need redoing. You stay on this page, and everything else you've filled in stays.",
       "confirm": "Change anyway",
       "cancel": "Keep it as it is",
       "title": {

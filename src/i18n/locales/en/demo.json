@@ -13,7 +13,7 @@
       "submittedHigh": { "t": "Submitted · CRRM high risk", "d": "Status: risk result → EDD → account opened" },
       "fi": { "t": "Financial institution · unlisted", "d": "A2.2.1 + A4 FI checklist + DPT" },
       "listed": { "t": "Listed", "d": "A2.3.1 · HKEX · token wealth" },
-      "b2b": { "t": "B2B import / export", "d": "A4.2.2 · V02 industry questionnaire" }
+      "dig": { "t": "E-commerce / digital services", "d": "V01 / V03 / V07 industry questionnaire" }
     },
     "page": {
       "home": "Landing page",

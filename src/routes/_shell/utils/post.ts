@@ -85,7 +85,6 @@ export function summary(s: KycState, id: string, { t, tx, cn }: SumCtx): SumRow[
           [t('kycPost.sum.tradeAmt'), usd(f.tradeAmt)],
           [t('kycPost.sum.tradeFreq'), tx(f.tradeFreq)],
           [t('kycPost.sum.sof'), list(f.sof).map(tx).join(', ')],
-          [t('kycPost.sum.sofAmt'), usd(f.sofAmt)],
         ];
       case 'indck': {
         const c = indCk(s);

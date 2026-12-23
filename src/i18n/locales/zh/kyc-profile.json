@@ -10,7 +10,6 @@
       "tradeAmt": "预计每月交易量（美元）",
       "tradeFreq": "预计每月交易笔数",
       "sof": "资金来源声明",
-      "sofAmt": "上述来源合计金额（美元）",
       "sofExtra": {
         "cryptoMining": "加密资产挖矿",
         "cryptoInvestment": "加密资产投资",

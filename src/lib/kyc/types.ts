@@ -84,6 +84,8 @@ export interface KycState {
   authNext: string | null;
   /** 税务居住地已按注册国预填过:填过一次就不再回填,用户改掉 / 清空以用户为准 */
   taxPre: string | null;
+  /** 12-23:「一次全部上传」里分不出是哪份公司文件的(客户指派到某一格或删掉);旧存档没有这一项 */
+  unsorted?: UploadedFile[];
 }
 
 export function freshState(): KycState {
@@ -110,5 +112,6 @@ export function freshState(): KycState {
     raqI: 0,
     authNext: null,
     taxPre: null,
+    unsorted: [],
   };
 }

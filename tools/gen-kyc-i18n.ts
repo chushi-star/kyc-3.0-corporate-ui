@@ -43,7 +43,6 @@ D.PARTNER.forEach((x) => {
   add(x.t);
   add(x.d);
 });
-D.ROLES.forEach(x => add(x[1]));
 [...D.AI_COR, D.AI_NONE].forEach((x) => {
   add(x.t);
   add(x.d);

@@ -152,6 +152,12 @@
     },
     "listSep": "、",
     "dirIdOptHint": "选填 —— 董事证件只要一位，哪一位都可以",
-    "uecFormHint": "使用我方模板，由一位董事签字"
+    "uecFormHint": "使用我方模板，由一位董事签字",
+    "delAsk": {
+      "title": "删除 {{name}}？",
+      "newPerson": "新人员",
+      "body": "这个人的资料和已上传的材料会一并删除。",
+      "cancel": "取消"
+    }
   }
 }

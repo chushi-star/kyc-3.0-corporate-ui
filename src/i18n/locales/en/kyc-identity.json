@@ -116,7 +116,10 @@
       "introDesc": "A short selfie video, about a minute, to confirm it is really you.",
       "start": "Start liveness check",
       "failTitle": "Liveness check failed",
-      "failDesc": "Your face verification didn’t pass. Submit anyway — a reviewer will check it. This does not stop you: finish the rest of your application and send it in."
+      "failDesc": "Your face verification didn’t pass. Submit anyway — a reviewer will check it. This does not stop you: finish the rest of your application and send it in.",
+      "startErrTitle": "Couldn’t start the face check",
+      "startErrDesc": "We couldn’t start the face check. Please try again. This doesn’t count as a failed check.",
+      "retry": "Retry face check"
     },
     "vendor": {
       "secure": "Secure liveness check",
@@ -139,7 +142,8 @@
       "govDenied": "Simulate customer declining",
       "govTimeout": "Simulate timeout / unavailable",
       "lvPass": "Simulate pass",
-      "lvFail": "Simulate fail"
+      "lvFail": "Simulate fail",
+      "lvStartErr": "Simulate start failure (technical)"
     }
   }
 }

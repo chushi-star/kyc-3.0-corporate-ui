@@ -10,7 +10,6 @@
       "tradeAmt": "Expected trading volume / month (USD)",
       "tradeFreq": "Expected trading frequency / month",
       "sof": "Declaration of source of funds",
-      "sofAmt": "Total amount from these sources (USD)",
       "sofExtra": {
         "cryptoMining": "Crypto mining",
         "cryptoInvestment": "Crypto investment",

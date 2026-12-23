@@ -2,7 +2,7 @@ import type { StepForm } from '../hooks';
 import type { DocSlot, KycState } from '@/lib/kyc';
 import { createFileRoute } from '@tanstack/react-router';
 import { useTimeout } from 'ahooks';
-import { FileUpIcon, SparklesIcon } from 'lucide-react';
+import { FileIcon, FileUpIcon, SparklesIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -15,7 +15,7 @@ import { AutoRow, SlotTag } from '../components/company-parts';
 import { UboBox } from '../components/people-ubo-box';
 import { useStepForm } from '../hooks';
 import { useGo } from '../utils';
-import { shouldExtractUbo, UPLOAD_ALL_MS, uploadAll, uploadAllTodo } from '../utils/company';
+import { shouldExtractUbo, unsortedAssign, unsortedDel, UPLOAD_ALL_MAX, UPLOAD_ALL_MS, uploadAll, uploadAllTodo } from '../utils/company';
 
 export const Route = createFileRoute('/_shell/task/docs')({
   component: Page,
@@ -61,10 +61,13 @@ function Page() {
 
   useTimeout(() => {
     const todo = sorting ?? [];
-    update(d => uploadAll(d, todo));
+    let n = 0;
+    update((d) => {
+      n = uploadAll(d, todo);
+    });
     setSorting(null);
     resync();
-    toast.success(t('kycCompany.docs.sorted', { count: todo.length }));
+    toast.success(t('kycCompany.docs.sorted', { count: n }));
   }, sorting ? UPLOAD_ALL_MS : undefined);
 
   const ds = slots(s);
@@ -87,13 +90,51 @@ function Page() {
             <span className="typo-caption font-normal whitespace-nowrap text-(--muted)">{t('kycCompany.docs.ready', { n, total: ds.length })}</span>
           </span>
         )}
-        extra={n < ds.length && (
-          <Button variant="outline" size="sm" disabled={!!sorting || !todo.length} onClick={() => setSorting(todo)}>
+        extra={(
+          // 12-23 MVP:一直可点;再点是追加，已归好的不动
+          <Button variant="outline" size="sm" disabled={!!sorting} onClick={() => setSorting(todo)}>
             {sorting ? <Spinner /> : <SparklesIcon />}
             {sorting ? t('kycCompany.docs.sorting') : t('kycCompany.docs.uploadAll')}
           </Button>
         )}
       >
+        <p className="-mt-1 typo-caption text-(--muted)">{t('kycCompany.docs.uploadAllHint', { max: UPLOAD_ALL_MAX })}</p>
+        {(s.unsorted ?? []).length > 0 && (
+          <ContentCard className="flex flex-col gap-3 border-(--warning) p-4">
+            <span className="flex flex-col">
+              <span className="typo-body font-semibold text-(--text)">{t('kycCompany.docs.unsortedTitle')}</span>
+              <span className="typo-caption text-(--muted)">{t('kycCompany.docs.unsortedHint')}</span>
+            </span>
+            {(s.unsorted ?? []).map((x, i) => (
+              <div key={`${x.n}_${i}`} className="flex flex-col gap-2 border-t border-(--border) pt-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="flex min-w-0 items-center gap-1.5 typo-body text-(--text)">
+                    <FileIcon className="size-4 shrink-0 text-(--muted)" />
+                    <span className="truncate">{x.n}</span>
+                  </span>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-(--danger)"
+                    onClick={() => update(d => unsortedDel(d, i))}
+                  >
+                    {t('kycCompany.docs.unsortedDel')}
+                  </Button>
+                </div>
+                <Select
+                  id={`uns_${i}`}
+                  placeholder={t('kycCompany.docs.unsortedPick')}
+                  options={ds.map(d => ({ value: d.id, label: t(`kyc.slot.${d.id}.name`) }))}
+                  value=""
+                  onChange={(v) => {
+                    update(d => unsortedAssign(d, i, v));
+                    resync();
+                  }}
+                />
+              </div>
+            ))}
+          </ContentCard>
+        )}
         <form
           noValidate
           className="flex flex-col gap-3"

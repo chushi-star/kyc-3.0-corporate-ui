@@ -44,7 +44,6 @@
       "tradeAmt": "Expected trading volume / month",
       "tradeFreq": "Expected trading frequency / month",
       "sof": "Declaration of source of funds",
-      "sofAmt": "Total amount from these sources",
       "usd": "USD {{amount}}",
       "questionnaire": "Questionnaire",
       "date": "Date",

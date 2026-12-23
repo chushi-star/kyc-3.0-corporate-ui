@@ -71,8 +71,40 @@ export function uploadAllTodo(s: KycState): DocSlot[] {
   });
 }
 
-export function uploadAll(d: KycState, todo: DocSlot[]) {
-  todo.forEach(x => addFile(d, `doc_${x.id}`));
+/** 一次最多选几份(12-23 MVP) */
+export const UPLOAD_ALL_MAX = 10;
+
+/**
+ * 12-23 MVP:只收本页的公司文件;再点一次是追加，已归好的不动;归不进任何一格的进「未识别」,由客户指派或删掉。
+ * 演示里：还缺两格以上时最后一份模拟成认不出来;全都齐了再点，模拟多传了一份认不出来的。返回归好了几份。
+ */
+export function uploadAll(d: KycState, todo: DocSlot[]): number {
+  const fit = todo.length > 1 ? todo.slice(0, -1) : todo;
+  fit.forEach(x => addFile(d, `doc_${x.id}`));
+  if (todo.length !== 1) {
+    d.unsorted ??= [];
+    const un = d.unsorted;
+    un.push({ n: `scan_${String(un.length + 1).padStart(2, '0')}.pdf`, size: Math.round(1.2 * 1024 * 1024) });
+  }
+
+  return fit.length;
+}
+
+/** 把一份未识别的文件放进某一格(追加到那一格) */
+export function unsortedAssign(d: KycState, i: number, slot: string) {
+  const un = d.unsorted ?? [];
+  const x = un[i];
+  if (!x)
+    return;
+  const k = `doc_${slot}`;
+  const fs = [...(d.files[k] ?? []), x];
+  d.files[k] = fs;
+  d.f[k] = fs.map(y => y.n).join(', ');
+  un.splice(i, 1);
+}
+
+export function unsortedDel(d: KycState, i: number) {
+  d.unsorted?.splice(i, 1);
 }
 
 /** 现在该不该从所有权文件提取 UBO(同 extractUbo 的前置条件;条件不成立时别去 update,省一次整份替换) */

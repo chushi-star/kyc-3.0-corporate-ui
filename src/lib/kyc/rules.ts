@@ -54,7 +54,7 @@ export function indOther(s: KycState): boolean {
   return !!(it?.other || (l2 && l2[0].endsWith('.99')));
 }
 /** A3.2:命中 L1 或 L2 时清单多一项行业问卷;not = 该 L1 下不触发问卷的 L2 */
-export const indCk = (s: KycState) => IND_CK.find(c => (c.m === s.f.industry || c.m === s.f.industryL2) && c.not !== s.f.industryL2);
+export const indCk = (s: KycState) => IND_CK.find(c => c.l2.includes(s.f.industryL2));
 export const isListed = (s: KycState) => s.f.listed === 'yes' && !!s.f.exchange;
 /** 注册地不支持的服务直接不展示 */
 export const restricted = (s: KycState, v: string) => (RESTRICT[home(s)] ?? []).includes(v);
@@ -632,7 +632,7 @@ export function required(s: KycState, id: string): string[] {
       // 选了「网站」的那一格缺的是网址(slotOk 认 website),报错要挂在网址框上
       return slots(s).filter(d => !slotOk(s, d)).map(d => slotType(s, d) === 'Website with business nature' ? 'website' : `doc_${d.id}`);
     case 'business':
-      return ['purpose', ...((f.purpose ?? []).includes('Others') ? ['purposeOther'] : []), 'turnover', 'topJur', 'tradeAmt', 'tradeFreq', 'sof', 'sofAmt'];
+      return ['purpose', ...((f.purpose ?? []).includes('Others') ? ['purposeOther'] : []), 'turnover', 'topJur', 'tradeAmt', 'tradeFreq', 'sof'];
     case 'indck': {
       const c = indCk(s);
 

@@ -90,7 +90,6 @@ function Business() {
               <SelectField form={form} name="tradeFreq" label={t('kycProfile.business.tradeFreq')} required={req.includes('tradeFreq')} options={opts(FREQ)} />
             </FieldRow>
             <CheckListField form={form} name="sof" label={t('kycProfile.business.sof')} required={req.includes('sof')} options={sof} />
-            <SelectField form={form} name="sofAmt" label={t('kycProfile.business.sofAmt')} required={req.includes('sofAmt')} options={opts(AMT)} />
           </>
         )}
       </form>

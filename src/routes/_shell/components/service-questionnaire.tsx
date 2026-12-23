@@ -34,7 +34,8 @@ export function ServiceQuestionnaire({ n, Q, form }: { n: string; Q: Questionnai
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-1">
         <h2 className="typo-h4 font-semibold text-(--text)">{tx(Q.t)}</h2>
-        <p className="typo-caption font-semibold text-(--muted)">{tx(Q.src)}</p>
+        {/* 12-23:抬头下不再显示来源说明 */}
+        {Q.src && <p className="typo-caption font-semibold text-(--muted)">{tx(Q.src)}</p>}
         {Q.intro && <p className="mt-1 typo-body text-(--muted)">{tx(Q.intro)}</p>}
       </div>
 
@@ -47,8 +48,19 @@ export function ServiceQuestionnaire({ n, Q, form }: { n: string; Q: Questionnai
 
       {scoped && <InfoStrip>{t('kycService.q.scopeOwnUse')}</InfoStrip>}
 
+      {/* 12-23:flat = 不分板块，没有分区标题，题号全卷连续(条件题隐藏时后面的题顺延补位) */}
+      {Q.num === 'flat' && (
+        <div className="flex flex-col divide-y divide-(--border) rounded-lg border border-(--border) bg-(--surface)">
+          {qSecs(s, n).flatMap(([sec, si]) => sec.qs.filter(q => !qOff(s, n, q, `s${si}_${q.id}`)).map(q => [q, si] as const)).map(([q, si], qi) => (
+            <div key={`${si}_${q.id}`} className="px-4 py-5">
+              <QItem ctx={ctx} q={q} p={`s${si}_${q.id}`} no={`${qi + 1}.`} />
+            </div>
+          ))}
+        </div>
+      )}
+
       {/* 12-15:分区编号按实际展示的分区从 1 连续编(范围收窄后不跳号);存储 key 仍用原始序号 si */}
-      {qSecs(s, n).map(([sec, si], di) => {
+      {Q.num !== 'flat' && qSecs(s, n).map(([sec, si], di) => {
         const qs = sec.qs.filter(q => !qOff(s, n, q, `s${si}_${q.id}`));
         const no = di + 1;
 

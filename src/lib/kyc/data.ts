@@ -7,7 +7,8 @@ export type Role = 'director' | 'ubo' | 'uec' | 'signatory' | 'legalrep';
 export interface Industry { v: string; n: string; other?: number }
 /** [L2 代码, 名称, [[L3 代码, 名称, 是否禁止行业]]];.99 为 Other,无 L3 */
 export type IndustryL2 = [string, string, [string, string, number?][]];
-export interface IndustryCheck { m: string; not?: string; ref: string; t: string; q: string }
+/** 12-23:按 L2 行业码触发(l2 列出命中的码);q → QN */
+export interface IndustryCheck { l2: string[]; t: string; q: string }
 /** w = 理财投资性质(触发合格投资者认证);c = 加密资产性质(触发 DPT 风险认知评估) */
 export interface Service { v: string; n: string; d: string; ic: string; w?: number; c?: number }
 /** [字段 key, 题干, [[选项, 文案]], 正确答案(多选为数组)] */
@@ -92,11 +93,14 @@ export const IND_TREE: Record<string, IndustryL2[]> = {
   V20: [['V20.01', 'Non-financial Holding Companies', []], ['V20.99', 'Other holding company and corporate vehicle activities', []]],
 };
 
-// A3.2 Additional onboarding checklist：命中 L1 或 L2 时，开户清单增加一项行业问卷（q → QN）
+// A3.2 Additional onboarding checklist(12-23):命中下列 L2 码时，开户清单增加一项行业问卷(q → QN);没命中的没有这一项
 export const IND_CK: IndustryCheck[] = [
-  { m: 'V02', ref: 'A4.2.2', t: 'Industrial Manufacturing, Wholesale and Trade', q: 'b2b' },
-  { m: 'V06', not: 'V06.99', ref: 'A4.2.6', t: 'Financial and Investment Services', q: 'fi' },
-  { m: 'V10', ref: 'A4.2.10', t: 'Digital Assets and Web3', q: 'w3' },
+  { q: 'dig', t: 'E-Commerce, Livestreaming, Gaming and Digital Services', l2: ['V01.01', 'V01.02', 'V01.03', 'V01.04', 'V01.05', 'V01.06', 'V01.07', 'V01.08', 'V01.09', 'V01.10', 'V01.11', 'V01.12', 'V01.13', 'V01.99', 'V03.01', 'V03.02', 'V03.03', 'V03.04', 'V03.05', 'V03.06', 'V03.07', 'V03.99', 'V07.01', 'V07.02', 'V07.03', 'V07.04', 'V07.99'] },
+  { q: 'rob', t: 'Robotics', l2: ['V11.01', 'V11.02', 'V11.03', 'V11.99'] },
+  { q: 'com', t: 'Commodity Trading', l2: ['V13.01', 'V13.02', 'V13.03', 'V13.99'] },
+  { q: 'fi', t: 'Financial Institution & Payment Service Providers', l2: ['V06.01', 'V06.02', 'V06.03', 'V06.04', 'V06.05', 'V06.06', 'V06.07'] },
+  { q: 'mine', t: 'Cryptocurrency Mining', l2: ['V10.05'] },
+  { q: 'dax', t: 'Digital Assets', l2: ['V10.01', 'V10.02', 'V10.03', 'V10.04', 'V10.06', 'V10.99'] },
 ];
 
 // A3 产品与服务

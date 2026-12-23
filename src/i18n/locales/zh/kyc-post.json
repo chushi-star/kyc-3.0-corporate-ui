@@ -44,7 +44,6 @@
       "tradeAmt": "预计每月交易量",
       "tradeFreq": "预计每月交易笔数",
       "sof": "资金来源声明",
-      "sofAmt": "上述来源合计金额",
       "usd": "USD {{amount}}",
       "questionnaire": "问卷",
       "date": "日期",

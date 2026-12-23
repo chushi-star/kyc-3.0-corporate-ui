@@ -46,8 +46,8 @@ const PRESETS: { id: string; run: () => string }[] = [
 
     return resume(d);
   } },
-  { id: 'b2b', run: () => {
-    const d = seedCompany({ ind: 'V02.04.01', svc: ['dpt'] });
+  { id: 'dig', run: () => {
+    const d = seedCompany({ ind: 'V03.02.01', svc: ['dpt'] });
     d.done.company = true;
     useKycStore.getState().replace(d);
 

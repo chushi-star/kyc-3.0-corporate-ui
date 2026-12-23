@@ -72,7 +72,12 @@
       "usingAbove": "Using the document above",
       "uploadAbove": "Upload it once above. It covers this too.",
       "activityVia": "{{nature}} · Verified via Corppass",
-      "listTitle": "Documents"
+      "listTitle": "Documents",
+      "uploadAllHint": "Up to {{max}} files at a time. Adding more keeps what's already sorted.",
+      "unsortedTitle": "Couldn't sort",
+      "unsortedHint": "Choose which document each file is, or delete it.",
+      "unsortedDel": "Delete",
+      "unsortedPick": "Choose a document"
     },
     "ownership": {
       "title": "Company ownership",
